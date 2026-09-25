@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+
+.venv/
+.env
+
+.vscode/
+
+data/raw/
+data/processed/
+
+*.pt
+*.pth
+*.onnx
+*.safetensors
+
+*.log
