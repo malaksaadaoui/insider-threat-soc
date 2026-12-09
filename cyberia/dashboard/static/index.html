@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CYBERIA · Behavior Agent</title>
+<style>
+:root{color-scheme:light;
+ --page:#f6f7f9;--surface:#ffffff;--ink:#191919;--ink2:#666666;--grid:#e7e7e7;--axis:#c2c2c2;--line:#e6e8ec;
+ --s1:#257de0;--s2:#f47230;--s3:#00b894;
+ --good:#0aac23;--goodtxt:#006c10;--warn:#fbb315;--serious:#f18a59;--crit:#dc3c3d;--neutral:#a8adb5;
+ --side:#151a24;--sideink:#aab3c2}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--page);color:var(--ink);display:flex;min-height:100vh}
+a{color:var(--s1);text-decoration:none;cursor:pointer}
+aside{width:228px;flex:0 0 228px;background:var(--side);color:var(--sideink);position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column}
+aside .logo{padding:18px 20px 14px;color:#fff;font-weight:700;font-size:16px;letter-spacing:.3px}
+aside .logo small{display:block;font-weight:400;color:var(--sideink);font-size:12px;letter-spacing:0}
+aside nav a{display:flex;align-items:center;gap:10px;padding:9px 20px;color:var(--sideink);font-weight:500}
+aside nav a:hover{background:#1e2533;color:#fff}
+aside nav a.on{background:#232c3d;color:#fff;box-shadow:inset 3px 0 0 var(--s1)}
+aside nav svg{width:16px;height:16px;flex:0 0 16px}
+aside .sec{padding:16px 20px 6px;font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:#6f7a8c}
+aside .emp a{padding:6px 20px;font-size:13px;display:flex;justify-content:space-between;align-items:center;color:var(--sideink)}
+aside .emp a:hover{background:#1e2533;color:#fff}
+aside .emp a span.sc{font-variant-numeric:tabular-nums;font-size:12px;color:#7d889a}
+aside .foot{margin-top:auto;padding:14px 20px;font-size:12px;border-top:1px solid #232a37}
+aside .foot label{display:flex;gap:8px;align-items:center;cursor:pointer}
+.dot{display:inline-block;width:8px;height:8px;border-radius:4px;margin-right:8px;flex:0 0 8px}
+main{flex:1;min-width:0;padding:20px 28px 60px;max-width:1400px}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.top h1{font-size:22px;margin:0}.crumb{font-size:13px;color:var(--ink2)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:16px}
+.card h3{margin:0 0 2px;font-size:15px}.card .sub{font-size:12.5px;color:var(--ink2);margin-bottom:12px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.tile .l{font-size:12.5px;color:var(--ink2)}.tile .v{font-size:24px;font-weight:600;line-height:1.25}.tile .d{font-size:12px;color:var(--ink2)}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:1px 9px;border-radius:10px;font-size:12px;font-weight:600;white-space:nowrap;border:1px solid transparent}
+.b-crit{background:#fdecec;color:#a52424;border-color:#f6caca}.b-warn{background:#fff5df;color:#8a5a00;border-color:#f7dfa6}
+.b-good{background:#e8f6ea;color:var(--goodtxt);border-color:#c5e8ca}.b-grey{background:#f0f1f3;color:#555;border-color:#e2e4e8}
+.tl{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.tl-row{display:grid;grid-template-columns:96px 1fr 44px 74px;gap:10px;align-items:center;padding:8px 12px;border-top:1px solid var(--line);cursor:pointer}
+.tl-row:first-child{border-top:0}.tl-row:hover{background:#f6f8fb}.tl-in{background:#fff7f7}.tl-now{cursor:default;background:#fafbfc}
+.tl-t{font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums}.tl-d{text-align:right}.tl-row .badge{justify-self:end}
+.tl-gap{font-size:12px;color:var(--ink2);padding:3px 12px 3px 118px;background:#fafbfc;border-top:1px solid var(--line)}
+.tl-inv{margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px}.tl-inv.on{border-color:#f6caca;background:#fff7f7}
+.b-blue{background:#eaf2fd;color:#1b5cb0;border-color:#cfe0f8}.b-truth{background:#222;color:#fff}
+.mut{color:var(--ink2)}.small{font-size:12.5px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 12px;cursor:pointer;font:inherit;font-size:13px}
+.btn:hover{background:#f3f5f8}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:16px;position:sticky;top:0;background:var(--page);z-index:4;padding-top:4px;flex-wrap:wrap}
+.tabs a{padding:9px 14px;color:var(--ink2);font-weight:500;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs a.on{color:var(--ink);border-bottom-color:var(--s1)}.tabs a:hover{color:var(--ink)}
+.look{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.lk{border:1px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;background:#fff;transition:box-shadow .15s}
+.lk:hover{box-shadow:0 2px 10px rgba(20,30,50,.08)}
+.lk .n{font-weight:700;font-size:15px;display:flex;justify-content:space-between;align-items:center}
+.lk .why{font-size:12.5px;color:var(--ink2);margin-top:6px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+table{border-collapse:collapse;width:100%}th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:12px;color:var(--ink2);font-weight:600}tr.click{cursor:pointer}tr.click:hover td{background:#f6f8fc}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}td.t{white-space:nowrap;font-size:12.5px;font-variant-numeric:tabular-nums}
+svg.ch{display:block;width:100%;height:auto;overflow:visible}
+svg text{font-size:11px;fill:var(--ink2);font-family:inherit}
+svg .hit{fill:transparent;cursor:crosshair}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-2px}
+.legend i.ln{height:2px;border-radius:1px;vertical-align:3px;width:16px}
+#tip{position:fixed;pointer-events:none;background:#fff;border:1px solid var(--line);box-shadow:0 4px 18px rgba(20,30,50,.14);border-radius:8px;
+ padding:8px 10px;font-size:12.5px;z-index:30;display:none;min-width:140px;max-width:340px}
+#tip .h{color:var(--ink2);font-size:12px;margin-bottom:3px}#tip .r{display:flex;align-items:center;gap:7px;line-height:1.6}
+#tip .r b{font-variant-numeric:tabular-nums}#tip .k{width:12px;height:2px;border-radius:1px;flex:0 0 12px}
+.sm{border:1px solid var(--line);border-radius:10px;padding:10px 12px 6px}
+.sm .t{font-size:13px;font-weight:600;display:flex;justify-content:space-between;align-items:baseline}
+.sm .t span{font-weight:400;font-size:12px;color:var(--ink2)}
+.sm.hl{border-color:#f1c1a5;box-shadow:inset 3px 0 0 var(--s2)}
+.llm{background:#f4f8fe;border:1px solid #d8e5f8;border-radius:10px;padding:12px 14px}
+.chg{border-top:1px solid #d8e5f8;margin-top:10px;padding-top:8px}
+.step{display:flex;gap:12px;margin:10px 0}.step .num{flex:0 0 26px;height:26px;border-radius:13px;background:var(--s1);color:#fff;text-align:center;font-weight:700;line-height:26px}
+.step .body{flex:1}.top3 td{background:#fff7e0}
+.modal{position:fixed;inset:0;background:rgba(20,25,35,.45);display:none;z-index:20;overflow:auto}
+.modal .box{background:#fff;max-width:960px;margin:40px auto;border-radius:14px;padding:20px 24px;position:relative}
+.modal .x{position:absolute;right:16px;top:12px;font-size:22px;cursor:pointer;color:var(--ink2)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.filters select,.filters input{border:1px solid var(--line);border-radius:7px;padding:5px 8px;font:inherit;font-size:13px;background:#fff}
+.empty{padding:30px;text-align:center;color:var(--ink2)}
+.statusbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2)}
+.pulse{width:9px;height:9px;border-radius:5px;background:var(--good);animation:p 2s infinite}
+@keyframes p{0%{box-shadow:0 0 0 0 rgba(10,172,35,.45)}70%{box-shadow:0 0 0 8px rgba(10,172,35,0)}100%{box-shadow:0 0 0 0 rgba(10,172,35,0)}}
+.srcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.src{border:1px solid var(--line);border-radius:10px;padding:10px 12px}.src b{display:block}
+details summary{cursor:pointer;font-weight:600}
+.feed td{padding:6px 8px}.feed tr.new td{animation:flash 2.5s ease-out}
+@keyframes flash{0%{background:#fff3c4}100%{background:transparent}}
+.wait{display:inline-flex;align-items:center;gap:6px;color:var(--ink2);font-size:12.5px}
+.spin{width:10px;height:10px;border:2px solid #cfd6e0;border-top-color:var(--s1);border-radius:50%;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.how{background:#f8fafc;border:1px dashed #cdd5e0;border-radius:10px;padding:10px 14px;font-size:12.5px}
+.how code{background:#eef1f5;padding:1px 5px;border-radius:4px}
+.note{background:#fff8e6;border:1px solid #f5d98a;border-radius:8px;padding:8px 12px;font-size:13px}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:12px;padding:1px 8px;margin:2px 1px;cursor:pointer;font-size:12px;background:#fff}
+.chip.on,.chip:hover{background:#191919;color:#fff;border-color:#191919}
+tr.selrow td{background:#f4f8fe}
+.btn[disabled]{cursor:default}
+.btn.b-on{background:#191919;color:#fff;border-color:#191919}
+.fold-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;cursor:pointer;user-select:none}
+.fold-h > h3{margin:0 !important}
+.fold-h .fold-a{margin-left:auto}
+.card > .fold-b{margin-top:8px}
+.card.folded{padding-bottom:14px}
+.fold-a{font-size:18px;line-height:1;color:#333;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:8px;background:#fff}
+.fold-h:hover .fold-a{background:#eef0f3;color:#191919}
+</style></head><body>
+<aside>
+ <div class="logo">CYBERIA<small>Behavior Agent</small></div>
+ <nav>
+  <a href="#/" id="nav-home"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 7.5 8 2.5l6 5V14H2z"/></svg>Home</a>
+  <a href="#/incidents" id="nav-inc"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 2 14.5 13.5h-13z"/><path d="M8 6.5v3.2M8 11.6v.1"/></svg>Incidents <span id="nav-inc-n" style="display:none;margin-left:auto;background:#dc3c3d;color:#fff;border-radius:9px;padding:0 7px;font-size:11.5px;font-weight:700"></span></a>
+  <a href="#/employees" id="nav-emp"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="5.5" r="2.7"/><path d="M2.5 14c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5"/></svg>All employees</a>
+  <a href="#/system" id="nav-sys"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="3" width="12" height="8" rx="1.5"/><path d="M5.5 14h5M8 11v3"/></svg>System</a>
+  <a href="#/how" id="nav-how"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="6"/><path d="M6.3 6.2a1.8 1.8 0 1 1 2.4 1.7c-.5.2-.7.6-.7 1.1v.5M8 11.6v.1"/></svg>How it works</a>
+ </nav>
+ <div class="foot">
+  <label title="Simulated employees only: show which events/days the generator made as attacks. Never used by the agent."><input type="checkbox" id="truth"> Test mode (ground truth)</label>
+  <div id="upd" style="margin-top:6px;color:#6f7a8c"></div>
+ </div>
+</aside>
+<main id="app"><div class="empty">Loading…</div></main>
+<div id="tip"></div>
+<div class="modal" id="modal" onclick="if(event.target===this)closeM()"><div class="box"><span class="x" onclick="closeM()">×</span><div id="mbody"></div></div></div>
+<script>
+/* =============================================================== helpers */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const api = async u => { const r = await fetch(u, {cache:"no-store"}); if(!r.ok) throw new Error((await r.json().catch(()=>({}))).detail || r.status); return r.json(); };
+// a request that fails must say so, never leave "loading…" on the page
+window.addEventListener("unhandledrejection", e => {
+  const msg = "Could not load this part: " + ((e.reason && e.reason.message) || e.reason || "error") + ". Reload the page; if it stays, the dashboard log has the details.";
+  document.querySelectorAll("#app .small.mut, #app .empty").forEach(el => { if(el.textContent.trim().startsWith("loading")) { el.textContent = msg; el.style.color = "#a52424"; } });
+});
+const truthOn = () => $("#truth").checked;
+$("#truth").checked = localStorage.getItem("truth")==="1";
+$("#truth").onchange = () => { localStorage.setItem("truth", truthOn()?"1":"0"); route(); };
+const C = {s1:"#257de0", s2:"#f47230", s3:"#00b894", good:"#0aac23", warn:"#fbb315", serious:"#f18a59", crit:"#dc3c3d", neutral:"#a8adb5",
+           grid:"#e7e7e7", axis:"#c2c2c2", band:"#eef1f5", truth:"#191919", light:"#b6d5f8"};
+const PRI = {investigate:["b-crit","investigate",C.crit], review:["b-warn","review",C.warn], normal:["b-good","normal",C.good]};
+const P = p => { const x = PRI[p]||PRI.normal; return `<span class="badge ${x[0]}">${x[1]==="investigate"?"▲ ":x[1]==="review"?"● ":"✓ "}${x[1]}</span>`; };
+const NS = '<span class="badge b-grey" title="This employee has no personal card yet: the model is still learning what is normal for them, so nothing is scored.">not scored · no personal card yet</span>';
+const fx = (v, n = 2) => v == null || isNaN(v) ? "–" : (+v).toFixed(n);
+const V = v => v==="not scored"?NS:v==="alert"?'<span class="badge b-crit">▲ alert</span>':v==="provisional"?'<span class="badge b-grey" title="above the limit, but the employee is new and the main input compares with the past: 0 points">provisional</span>':'<span class="badge b-good">normal</span>';
+const SRCN = {authentication:"logon",http:"web",volume:"daily summary",device:"USB device",email:"email",file:"file"};
+function stamp(){ $("#upd").textContent = "updated " + new Date().toLocaleTimeString(); }
+let timer = null;
+function every(ms, fn){ clearInterval(timer); timer = setInterval(fn, ms); }
+const hm = s => { if(!s) return null; const [h,m] = s.split(":").map(Number); return h + m/60; };
+function niceMax(v){ if(v<=0) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))); const n = v/p; return (n<=1?1:n<=1.5?1.5:n<=2?2:n<=2.5?2.5:n<=3?3:n<=4?4:n<=5?5:n<=6?6:n<=8?8:10)*p; }
+const modalOpen = () => $("#modal").style.display === "block";
+
+/* =============================================================== tooltip (built with textContent) */
+const tipEl = $("#tip");
+function showTip(ev, head, rows){
+  tipEl.replaceChildren();
+  const h = document.createElement("div"); h.className = "h"; h.textContent = head; tipEl.appendChild(h);
+  for(const r of rows){
+    const d = document.createElement("div"); d.className = "r";
+    if(r.color){ const k = document.createElement("span"); k.className = "k"; k.style.background = r.color; if(r.box){k.style.height="10px";k.style.width="10px";k.style.borderRadius="2px";} d.appendChild(k); }
+    const b = document.createElement("b"); b.textContent = r.value; d.appendChild(b);
+    if(r.label){ const s = document.createElement("span"); s.className = "mut"; s.textContent = r.label; d.appendChild(s); }
+    tipEl.appendChild(d);
+  }
+  tipEl.style.display = "block";
+  const w = tipEl.offsetWidth, hgt = tipEl.offsetHeight;
+  let x = ev.clientX + 14, y = ev.clientY + 14;
+  if(x + w > innerWidth - 8) x = ev.clientX - w - 14;
+  if(y + hgt > innerHeight - 8) y = ev.clientY - hgt - 14;
+  tipEl.style.left = x + "px"; tipEl.style.top = y + "px";
+}
+function hideTip(){ tipEl.style.display = "none"; }
+
+/* =============================================================== charts */
+const CH = {}; let chN = 0;
+const newId = () => "ch" + (++chN);
+function bindCharts(){
+  document.querySelectorAll("svg[data-ch]").forEach(svg => {
+    const c = CH[svg.dataset.ch]; if(!c || svg._bound) return; svg._bound = true;
+    if(c.kind === "line"){
+      const cross = svg.querySelector(".cross");
+      const idx = ev => { const r = svg.getBoundingClientRect(); const xv = (ev.clientX - r.left) / r.width * c.W;
+        return Math.max(0, Math.min(c.n - 1, Math.round((xv - c.pl) / Math.max(1, c.W - c.pl - c.pr) * (c.n - 1)))); };
+      svg.addEventListener("pointermove", ev => { const i = idx(ev); cross.setAttribute("x1", c.X(i)); cross.setAttribute("x2", c.X(i)); cross.style.display = "";
+        showTip(ev, c.xs[i], c.tipRows(i)); });
+      svg.addEventListener("pointerleave", () => { cross.style.display = "none"; hideTip(); });
+      if(c.onClick){ svg.style.cursor = "pointer"; svg.addEventListener("click", ev => { hideTip(); c.onClick(idx(ev)); }); }
+    } else {
+      svg.querySelectorAll("[data-i]").forEach(el => {
+        const i = +el.dataset.i;
+        el.addEventListener("pointermove", ev => { const t = c.tip(i); showTip(ev, t.head, t.rows); });
+        el.addEventListener("pointerleave", hideTip);
+        if(c.onClick) el.addEventListener("click", () => { hideTip(); c.onClick(i); });
+      });
+    }
+  });
+}
+
+/* line chart, one y axis. series [{name,color,values,area,dots}], bars {name,color,values}, refs [{y,label,color}], band {lo,hi,label}, shade Set */
+function lineChart(o){
+  const id = newId(), W = o.W || 1000, H = o.height || 220, pl = o.pl ?? 40, pr = o.pr ?? 16, pt = 16, pb = 24, n = o.xs.length;
+  const all = [...o.series.flatMap(s => s.values), ...(o.bars ? o.bars.values : []), ...(o.refs||[]).map(r => r.y), o.band ? o.band.hi : 0].filter(v => v != null);
+  const ymax = o.yMax || niceMax(Math.max(1e-9, ...all) * 1.08);
+  const X = i => pl + (n <= 1 ? (W - pl - pr) / 2 : i / (n - 1) * (W - pl - pr)), Y = v => H - pb - v / ymax * (H - pb - pt);
+  const fmt = o.yFmt || (v => (Math.round(v * 100) / 100).toLocaleString());
+  const step = Math.max(1, Math.ceil(n / (o.xTicks || 8)));
+  const bw = Math.min(24, Math.max(2, (W - pl - pr) / Math.max(1, n) * 0.6));
+  let s = `<svg class="ch" viewBox="0 0 ${W} ${H}" data-ch="${id}" role="img" aria-label="${esc(o.title||"chart")}">`;
+  [0, ymax / 2, ymax].forEach(t => { s += `<line x1="${pl}" x2="${W - pr}" y1="${Y(t)}" y2="${Y(t)}" stroke="${t === 0 ? C.axis : C.grid}"/><text x="${pl - 6}" y="${Y(t) + 4}" text-anchor="end">${esc(fmt(t))}</text>`; });
+  if(o.band && o.band.hi != null) s += `<rect x="${pl}" y="${Y(o.band.hi)}" width="${W - pl - pr}" height="${Math.max(1.5, Y(o.band.lo) - Y(o.band.hi))}" fill="${C.band}"/>`;
+  if(o.shade) o.shade.forEach(i => { const w = Math.max(6, (W - pl - pr) / Math.max(1, n - 1)); s += `<rect x="${X(i) - w / 2}" y="${pt}" width="${w}" height="${H - pb - pt}" fill="${C.truth}" opacity=".07"/>`; });
+  if(o.bars) o.bars.values.forEach((v, i) => { if(!v) return; const y = Y(v), h = H - pb - y, r = Math.min(4, h, bw / 2);
+    s += `<path d="M${X(i) - bw / 2},${H - pb} V${y + r} q0,-${r} ${r},-${r} H${X(i) + bw / 2 - r} q${r},0 ${r},${r} V${H - pb} Z" fill="${o.bars.color}"/>`; });
+  (o.refs||[]).forEach(r => { s += `<line x1="${pl}" x2="${W - pr}" y1="${Y(r.y)}" y2="${Y(r.y)}" stroke="${r.color}" stroke-width="1.5"/><text x="${W - pr}" y="${Y(r.y) - 4}" text-anchor="end" style="fill:#444">${esc(r.label)}</text>`; });
+  o.series.forEach(se => {
+    const pts = se.values.map((v, i) => v == null ? null : [X(i), Y(v)]);
+    const segs = []; let cur = [];
+    pts.forEach(p => { if(p) cur.push(p); else if(cur.length){ segs.push(cur); cur = []; } }); if(cur.length) segs.push(cur);
+    segs.forEach(sg => {
+      if(se.area) s += `<path d="M${sg[0][0]},${H - pb} L${sg.map(p => p.join(",")).join(" L")} L${sg[sg.length - 1][0]},${H - pb} Z" fill="${se.color}" opacity=".10"/>`;
+      s += `<polyline points="${sg.map(p => p.join(",")).join(" ")}" fill="none" stroke="${se.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    });
+    if(se.dots) pts.forEach(p => { if(p) s += `<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="${se.color}" stroke="#fff" stroke-width="2"/>`; });
+    const li = se.values.map((v, i) => v == null ? -1 : i).filter(i => i >= 0).pop();
+    if(li != null){ s += `<circle cx="${X(li)}" cy="${Y(se.values[li])}" r="4" fill="${se.color}" stroke="#fff" stroke-width="2"/>`;
+      if(o.series.length === 1 && o.endValue !== false) s += `<text x="${X(li) + 7}" y="${Y(se.values[li]) + 4}" style="fill:#191919;font-weight:600">${esc(fmt(se.values[li]))}</text>`; }
+  });
+  for(let i = 0; i < n; i += step) s += `<text x="${X(i)}" y="${H - 6}" text-anchor="middle">${esc(o.xLab ? o.xLab(o.xs[i]) : o.xs[i])}</text>`;
+  s += `<line class="cross" x1="0" x2="0" y1="${pt}" y2="${H - pb}" stroke="#191919" stroke-width="1" style="display:none;pointer-events:none"/>`;
+  s += `<rect class="hit" x="${pl - 10}" y="0" width="${W - pl - pr + 20}" height="${H}"/></svg>`;
+  CH[id] = {kind: "line", W, pl, pr, n, X, xs: o.xs, onClick: o.onClick,
+    tipRows: i => [...o.series.map(se => ({color: se.color, value: se.values[i] == null ? "–" : fmt(se.values[i]), label: se.name})),
+                   ...(o.bars ? [{color: o.bars.color, box: true, value: fmt(o.bars.values[i] || 0), label: o.bars.name}] : []),
+                   ...(o.band ? [{value: `${fmt(o.band.lo)} – ${fmt(o.band.hi)}`, label: o.band.label}] : []),
+                   ...(o.extraTip ? o.extraTip(i) : [])]};
+  return s;
+}
+
+/* horizontal bars: rows [{label,value,color,text,mark,tip}], refs [{x,label,color}] */
+function hBars(o){
+  const id = newId(), rowH = o.rowH || 30, W = o.W || 1000, lw = o.labelW || 150, pr = o.pr || 90, H = o.rows.length * rowH + 26;
+  const xmax = o.max || niceMax(Math.max(1e-9, ...o.rows.map(r => Math.max(r.value, r.mark || 0)), ...(o.refs||[]).map(r => r.x)) * 1.05);
+  const X = v => lw + v / xmax * (W - lw - pr), fmt = o.fmt || (t => Math.round(t * 10) / 10);
+  let s = `<svg class="ch" viewBox="0 0 ${W} ${H}" data-ch="${id}">`;
+  [0, xmax / 2, xmax].forEach(t => s += `<line x1="${X(t)}" x2="${X(t)}" y1="0" y2="${H - 20}" stroke="${t ? C.grid : C.axis}"/><text x="${X(t)}" y="${H - 6}" text-anchor="middle">${esc(fmt(t))}</text>`);
+  (o.refs||[]).forEach(r => s += `<line x1="${X(r.x)}" x2="${X(r.x)}" y1="0" y2="${H - 20}" stroke="${r.color}" stroke-width="1.5"/><text x="${X(r.x) + 4}" y="${H - 22}" style="fill:#444">${esc(r.label)}</text>`);
+  o.rows.forEach((r, i) => {
+    const bh = Math.min(18, rowH - 10), y = i * rowH + (rowH - bh) / 2, w = Math.max(0, X(r.value) - lw), rr = Math.min(4, w, bh / 2);
+    s += `<g data-i="${i}" style="cursor:${o.onClick ? "pointer" : "default"}"><rect x="0" y="${i * rowH}" width="${W}" height="${rowH}" fill="transparent"/>
+      <text x="${lw - 10}" y="${y + bh / 2 + 4}" text-anchor="end" style="fill:#191919;font-size:12.5px">${esc(r.label)}</text>
+      ${w > 0 ? `<path d="M${lw},${y} H${lw + w - rr} q${rr},0 ${rr},${rr} V${y + bh - rr} q0,${rr} -${rr},${rr} H${lw} Z" fill="${r.color}"/>` : ""}
+      ${r.mark != null ? `<line x1="${X(r.mark)}" x2="${X(r.mark)}" y1="${y - 3}" y2="${y + bh + 3}" stroke="#191919" stroke-width="2"/>` : ""}
+      <text x="${Math.max(lw + w, r.mark != null ? X(r.mark) : 0) + 7}" y="${y + bh / 2 + 4}" style="fill:#191919;font-weight:600">${esc(r.text ?? r.value)}</text></g>`;
+  });
+  s += `</svg>`;
+  CH[id] = {kind: "bars", tip: i => ({head: o.rows[i].label, rows: o.rows[i].tip || [{value: o.rows[i].value}]}), onClick: o.onClick ? i => o.onClick(o.rows[i]) : null};
+  return s;
+}
+
+/* calendar of days (weeks as columns, Mon..Sun as rows) */
+function calendar(o){
+  const id = newId(); if(!o.days.length) return "";
+  const byDay = Object.fromEntries(o.days.map(d => [d.day, d]));
+  const d0 = new Date(o.days[0].day + "T00:00:00"), d1 = new Date(o.days[o.days.length - 1].day + "T00:00:00");
+  const start = new Date(d0); start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
+  const cells = []; for(let d = new Date(start); d <= d1; d.setDate(d.getDate() + 1)) cells.push(new Date(d));
+  const cs = 15, g = 3, cols = Math.ceil(cells.length / 7), lw = 30, W = lw + cols * (cs + g) + 4, H = 7 * (cs + g) + 22;
+  const key = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  let s = `<svg class="ch" viewBox="0 0 ${W} ${H}" data-ch="${id}" style="max-width:${Math.round(W * 1.25)}px">`;
+  ["Mon", "", "Wed", "", "Fri", "", "Sun"].forEach((l, i) => l && (s += `<text x="0" y="${18 + i * (cs + g) + cs - 4}">${l}</text>`));
+  const list = []; let lastM = -1;
+  cells.forEach((d, k) => {
+    const c = Math.floor(k / 7), r = k % 7, x = lw + c * (cs + g), y = 18 + r * (cs + g), dd = byDay[key(d)];
+    if(r === 0 && d.getMonth() !== lastM){ lastM = d.getMonth(); s += `<text x="${x}" y="11">${d.toLocaleString("en", {month: "short"})}</text>`; }
+    if(dd){ list.push(dd); const i = list.length - 1;
+      s += `<g data-i="${i}" style="cursor:pointer"><rect x="${x - 1.5}" y="${y - 1.5}" width="${cs + 3}" height="${cs + 3}" fill="transparent"/>
+        <rect x="${x}" y="${y}" width="${cs}" height="${cs}" rx="3" fill="${o.color(dd)}" ${o.sel === dd.day ? 'stroke="#191919" stroke-width="2"' : ""}/>
+        ${o.mark && o.mark(dd) ? `<circle cx="${x + cs / 2}" cy="${y + cs / 2}" r="2.5" fill="#191919"/>` : ""}</g>`; }
+    else s += `<rect x="${x + .5}" y="${y + .5}" width="${cs - 1}" height="${cs - 1}" rx="3" fill="none" stroke="#eceef1"/>`;
+  });
+  s += `</svg>`;
+  CH[id] = {kind: "cal", tip: i => o.tip(list[i]), onClick: i => o.onClick(list[i])};
+  return s;
+}
+
+/* events of one day: x = time of day, y = surprise as % of the source's limit */
+function eventScatter(rows, onClick){
+  const id = newId(), W = 1000, H = 250, pl = 46, pr = 16, pt = 16, pb = 26;
+  const pts = rows.filter(r => r.module !== "volume" && r.time.length > 11 && r.verdict !== "not scored").map(r => ({...r, h: hm(r.time.slice(11, 16)), ratio: r.surprise / r.limit}));
+  if(!pts.length) return '<div class="small mut">No event with a time on this day.</div>';
+  const ymax = Math.max(1.5, niceMax(Math.max(...pts.map(p => p.ratio)) * 1.1));
+  const h0 = Math.max(0, Math.floor(Math.min(...pts.map(p => p.h))) - 1), h1 = Math.min(24, Math.ceil(Math.max(...pts.map(p => p.h))) + 1);
+  const X = h => pl + (h - h0) / Math.max(1, h1 - h0) * (W - pl - pr), Y = v => H - pb - v / ymax * (H - pb - pt);
+  let s = `<svg class="ch" viewBox="0 0 ${W} ${H}" data-ch="${id}">`;
+  [0, ymax / 2, ymax].forEach(t => s += `<line x1="${pl}" x2="${W - pr}" y1="${Y(t)}" y2="${Y(t)}" stroke="${t ? C.grid : C.axis}"/><text x="${pl - 6}" y="${Y(t) + 4}" text-anchor="end">${(t * 100).toFixed(0)}%</text>`);
+  s += `<line x1="${pl}" x2="${W - pr}" y1="${Y(1)}" y2="${Y(1)}" stroke="${C.crit}" stroke-width="1.5"/><text x="${W - pr}" y="${Y(1) - 5}" text-anchor="end" style="fill:#444">limit of each source (100%)</text>`;
+  for(let h = h0; h <= h1; h += (h1 - h0 > 10 ? 2 : 1)) s += `<text x="${X(h)}" y="${H - 8}" text-anchor="middle">${String(h).padStart(2, "0")}:00</text>`;
+  pts.forEach((p, i) => { const col = p.verdict === "alert" ? C.crit : p.verdict === "provisional" ? C.neutral : C.s1;
+    s += `<g data-i="${i}" style="cursor:pointer"><circle cx="${X(p.h)}" cy="${Y(p.ratio)}" r="12" fill="transparent"/>
+      <circle cx="${X(p.h)}" cy="${Y(p.ratio)}" r="${p.verdict === "alert" ? 5.5 : 4.5}" fill="${col}" stroke="#fff" stroke-width="2"/>
+      ${p.status === "live" ? `<circle cx="${X(p.h)}" cy="${Y(p.ratio)}" r="8.5" fill="none" stroke="${col}" stroke-width="1" stroke-dasharray="2 2"/>` : ""}</g>`; });
+  s += `</svg>`;
+  CH[id] = {kind: "scatter", tip: i => { const p = pts[i]; return {head: `${p.time.slice(11, 16)} · ${p.source}${p.status === "live" ? " · live" : ""}`,
+    rows: [{value: `${fx(p.surprise, 2)} / ${p.limit}`, label: `surprise / limit (${Math.round(p.ratio * 100)}%)`}, {value: p.verdict}, {value: p.what.slice(0, 120)}]}; },
+    onClick: i => onClick(pts[i])};
+  return s;
+}
+
+/* surprise per source: median → max, 95% dot, limit tick */
+function rangeChart(srcs){
+  const id = newId(), rowH = 34, W = 600, lw = 110, pr = 40, H = srcs.length * rowH + 24;
+  const xmax = niceMax(Math.max(...srcs.map(s => Math.max(s.max, s.limit))) * 1.05), X = v => lw + v / xmax * (W - lw - pr);
+  let s = `<svg class="ch" viewBox="0 0 ${W} ${H}" data-ch="${id}">`;
+  [0, xmax / 2, xmax].forEach(t => s += `<line x1="${X(t)}" x2="${X(t)}" y1="0" y2="${H - 20}" stroke="${t ? C.grid : C.axis}"/><text x="${X(t)}" y="${H - 6}" text-anchor="middle">${Math.round(t * 10) / 10}</text>`);
+  srcs.forEach((r, i) => { const y = i * rowH + rowH / 2;
+    s += `<g data-i="${i}"><rect x="0" y="${i * rowH}" width="${W}" height="${rowH}" fill="transparent"/>
+      <text x="${lw - 10}" y="${y + 4}" text-anchor="end" style="fill:#191919;font-size:12.5px">${esc(r.source)}</text>
+      <line x1="${X(r.median)}" x2="${X(r.max)}" y1="${y}" y2="${y}" stroke="${C.s1}" stroke-width="2" stroke-linecap="round"/>
+      <line x1="${X(r.limit)}" x2="${X(r.limit)}" y1="${y - 11}" y2="${y + 11}" stroke="${C.crit}" stroke-width="2"/>
+      <circle cx="${X(r.median)}" cy="${y}" r="4" fill="#fff" stroke="${C.s1}" stroke-width="2"/>
+      <circle cx="${X(r.p95)}" cy="${y}" r="4" fill="${C.s1}" stroke="#fff" stroke-width="2"/>
+      <circle cx="${X(r.max)}" cy="${y}" r="4.5" fill="${r.max >= r.limit ? C.crit : C.s1}" stroke="#fff" stroke-width="2"/></g>`; });
+  s += `</svg>`;
+  CH[id] = {kind: "range", tip: i => { const r = srcs[i]; return {head: r.source, rows: [{value: r.median, label: "median surprise"}, {value: r.p95, label: "95% of events are below"},
+    {value: r.max, label: "largest"}, {value: r.limit, label: "limit (alert above)", color: C.crit}, {value: `${r.alerts} of ${r.events}`, label: "events are alerts"}]}; }};
+  return s;
+}
+
+/* working time per week: floating columns from earliest start to latest end */
+function hoursChart(weeks, habits, shade){
+  const id = newId(), W = 600, H = 260, pl = 46, pr = 16, pt = 10, pb = 24, n = weeks.length;
+  const ws = weeks.map(w => [hm(w.earliest_start), hm(w.latest_end)]);
+  const us = hm(habits?.usual_start_of_activity), ue = hm(habits?.usual_end_of_activity);
+  const vals = ws.flat().concat([us, ue]).filter(v => v != null);
+  if(!vals.length) return '<div class="small mut">No times yet.</div>';
+  const y0 = Math.max(0, Math.floor(Math.min(...vals)) - 1), y1 = Math.min(24, Math.ceil(Math.max(...vals)) + 1);
+  const X = i => pl + (i + .5) / n * (W - pl - pr), Y = v => pt + (v - y0) / Math.max(1, y1 - y0) * (H - pt - pb), bw = Math.min(24, (W - pl - pr) / n * .5);
+  let s = `<svg class="ch" viewBox="0 0 ${W} ${H}" data-ch="${id}">`;
+  for(let h = y0 + (y0 % 2); h <= y1; h += 2) s += `<line x1="${pl}" x2="${W - pr}" y1="${Y(h)}" y2="${Y(h)}" stroke="${C.grid}"/><text x="${pl - 6}" y="${Y(h) + 4}" text-anchor="end">${String(h).padStart(2, "0")}:00</text>`;
+  if(us != null && ue != null) s += `<rect x="${pl}" y="${Y(us)}" width="${W - pl - pr}" height="${Y(ue) - Y(us)}" fill="${C.band}"/>`;
+  if(shade) shade.forEach(i => s += `<rect x="${X(i) - (W - pl - pr) / n / 2}" y="${pt}" width="${(W - pl - pr) / n}" height="${H - pt - pb}" fill="${C.truth}" opacity=".07"/>`);
+  ws.forEach(([a, b], i) => { if(a == null || b == null) return;
+    s += `<g data-i="${i}"><rect x="${X(i) - 14}" y="${pt}" width="28" height="${H - pt - pb}" fill="transparent"/><rect x="${X(i) - bw / 2}" y="${Y(a)}" width="${bw}" height="${Math.max(3, Y(b) - Y(a))}" rx="4" fill="${C.s1}"/></g>`; });
+  const step = Math.max(1, Math.ceil(n / 8));
+  for(let i = 0; i < n; i += step) s += `<text x="${X(i)}" y="${H - 6}" text-anchor="middle">${esc(weeks[i].week.slice(5))}</text>`;
+  s += `</svg>`;
+  CH[id] = {kind: "hours", tip: i => ({head: `${weeks[i].week} (${weeks[i].start} → ${weeks[i].end})`, rows: [{value: weeks[i].earliest_start || "–", label: "earliest start"}, {value: weeks[i].latest_end || "–", label: "latest end"}, {value: weeks[i].active_days, label: "active days"}]})};
+  return s;
+}
+
+function spark(vals, lim, W = 120, H = 30){
+  if(!vals.length) return "";
+  const mx = Math.max(lim.investigate * 1.1, ...vals), X = i => i / Math.max(1, vals.length - 1) * (W - 6) + 2, Y = v => H - 3 - v / mx * (H - 6);
+  const last = vals[vals.length - 1], col = last >= lim.investigate ? C.crit : last >= lim.review ? C.warn : C.s1;
+  return `<svg width="${W}" height="${H}" style="display:block"><line x1="0" x2="${W}" y1="${Y(lim.investigate)}" y2="${Y(lim.investigate)}" stroke="#f3c4c4"/>
+    <polyline points="${vals.map((v, i) => `${X(i)},${Y(v)}`).join(" ")}" fill="none" stroke="${C.s1}" stroke-width="1.6" stroke-linejoin="round"/>
+    <circle cx="${X(vals.length - 1)}" cy="${Y(last)}" r="3" fill="${col}"/></svg>`;
+}
+/* =============================================================== sidebar */
+let OV = null;
+async function loadOverview(){ [OV, RISK] = await Promise.all([api("/api/overview"), api("/api/risk").catch(() => null)]); renderSide(U.user && location.hash.startsWith("#/user/") ? U.user : null); return OV; }
+function renderSide(cur){
+  if(!OV || !$("#side-emp")) return;
+  const R = (RISK && RISK.users) || {};
+  $("#side-emp").innerHTML = OV.employees.map(e => { const r = R[e.user] || {state: "NORMAL", long: 0, score: 0};
+    return `<a href="#/user/${e.user}" style="${cur === e.user ? "background:#232c3d;color:#fff" : ""}" title="${esc(r.state.toLowerCase())}">
+    <span><span class="dot" style="background:${STC[r.state] || C.good}"></span>${esc(e.user)}${r.open_incidents ? ' <span title="open incident" style="color:#f18a59">▲</span>' : ""}${e.data_problem ? ' <span title="missing data" style="color:#8792a4">○</span>' : ""}</span>
+    <span class="sc" style="${(r.score || 0) >= 90 ? "color:#ff8f8f;font-weight:700" : ""}">${r.score ?? 0}</span></a>`; }).join("");
+}
+function navOn(k){ ["home", "inc", "emp", "sys", "how"].forEach(x => $("#nav-" + x).classList.toggle("on", x === k)); }
+
+/* =============================================================== home */
+function agentLine(a){
+  if(!a || !a.status) return `<span class="badge b-grey">○ Behavior Agent not started</span> start it with <code>python -m cyberia.behavior_agent.service</code>`;
+  return `${a.running ? '<span class="pulse"></span><b style="color:#191919">Behavior Agent running</b>' : '<span class="badge b-grey">○ Behavior Agent stopped</span>'}
+    <span>now: ${esc(a.status)}</span><span>· live scoring every ${a.live_every_seconds ? a.live_every_seconds + " s" : (a.live_every_minutes || 3) + " min"} (last ${esc(((a.last_live || {}).finished || "–").slice(11, 19))})</span>
+    <span>· night close at ${esc(a.night_close_at)} (next ${esc((a.next_night || "–").replace("T", " ").slice(0, 16))})</span>
+    ${a.last_error ? `<span style="color:#a52424">· last problem (${esc(a.last_error.step)}): ${esc(String(a.last_error.error).slice(0, 160))}</span>` : ""}`;
+}
+async function home(){
+  navOn("home");
+  const o = await loadOverview(), T = truthOn(), E = o.employees;
+  const R = (RISK && RISK.users) || {}, tr = (RISK && RISK.policy && RISK.policy.trigger) || {accumulated: 8, monitoring: 1, suspicious_share: 0.6};
+  const st = e => (R[e.user] || {}).state || "NORMAL", rl = e => (R[e.user] || {}).score || 0;
+  const inv = E.filter(e => st(e) === "INVESTIGATING"), sus = E.filter(e => st(e) === "SUSPICIOUS"), mon = E.filter(e => st(e) === "MONITORING"), miss = E.filter(e => e.data_problem);
+  const look = E.filter(e => ["INVESTIGATING", "SUSPICIOUS"].includes(st(e)) || e.data_problem).sort((a, b) => rl(b) - rl(a));
+  const card = e => `<div class="lk" onclick="location.hash='#/user/${e.user}'">
+     <div class="n"><span>${esc(e.user)}</span>${S(st(e))}</div>
+     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
+       ${scorePill(rl(e))}${(R[e.user] || {}).alert ? `<span class="badge b-crit">${rl(e) >= 90 ? "ALERT" : "ALERT · incident open"}</span>` : ""}
+       ${(R[e.user] || {}).open_incidents ? `<span class="badge b-crit">${R[e.user].open_incidents} open incident(s)</span>` : ""}
+       ${e.data_problem ? '<span class="badge b-grey">○ missing data</span>' : ""}
+       ${e.live_alerts ? `<span class="badge b-blue">${e.live_alerts} live alerts today</span>` : ""}
+       ${T && e.truth_days ? `<span class="badge b-truth">${e.truth_days} attack days</span>` : ""}</div>
+     <div class="why">${esc(e.data_problem || "")}</div></div>`;
+  const oi = e => (R[e.user] || {}).open_incidents || 0, pk = e => (R[e.user] || {}).peak_30d || 0;
+  const rows = [...E].sort((a, b) => rl(b) - rl(a) || pk(b) - pk(a)).map(e => ({label: e.user, value: rl(e), text: "", user: e.user,
+    color: scoreCol(rl(e)),
+    tip: [{value: rl(e) + "/100", label: "risk score now"}, {value: pk(e) + "/100", label: "highest in the last 30 days"}, {value: ((R[e.user] || {}).long || 0).toFixed(2), label: "slow clock"}, {value: st(e)}, {value: (R[e.user] || {}).open_incidents || 0, label: "open incidents"},
+          ...(T && e.truth_days ? [{value: e.truth_days, label: "attack days (truth)"}] : [])]}));
+  $("#app").innerHTML = `
+  <div class="top"><h1>Live</h1><span class="crumb">events arriving from the Data Agent, with their score and each employee's risk</span></div>
+  <div class="card statusbar">${agentLine(o.agent)}</div>
+  <div class="card" id="inc-banner"><div class="empty">Loading the incidents…</div></div>
+  <div class="card" id="livecard"><div class="empty">Loading the live feed…</div></div>
+  <div class="card"><h3>Risk score of every employee, now (0–100)</h3><div class="sub">The score of today. Each red event raises the score of its employee, based on the ones before it (rarer = more; linked events count once; repeats count less). Ordinary events add nothing, and the score fades with time (halved every ${RISK && RISK.policy ? RISK.policy.clocks.long_half_life_days : 7} days), so it does not climb for everyone. At 90 an incident opens and the AI investigates. It is not a probability of an attack. Click a bar.</div>
+    ${hBars({rows, max: 100, pr: 330, refs: [{x: 45, label: "half way", color: C.warn}, {x: 90, label: "alert 90", color: C.crit}],
+             labelW: 110, rowH: 28, onClick: r => location.hash = "#/user/" + r.user})}
+    <div class="legend"><span><i style="background:${C.crit}"></i>90 or more: alert</span><span><i style="background:${C.warn}"></i>45–89</span><span><i style="background:${C.good}"></i>under 45</span></div></div>`;
+  bindCharts(); stamp();
+  incBanner(); liveFeed(true);
+  clearInterval(liveTimer); liveTimer = setInterval(() => { if((location.hash || "#/") === "#/" && !modalOpen()) { liveFeed(); incBanner(); } }, 5000);
+  every(60000, () => { if(!modalOpen() && (location.hash || "#/") === "#/") home(); });
+}
+async function incBanner(){
+  const el = $("#inc-banner"); if(!el) return;
+  let r; try { r = await api("/api/incidents?status=open"); } catch(e){ el.innerHTML = `<div class="empty">Incidents unavailable: ${esc(e.message)}</div>`; return; }
+  const L = [...r.incidents].sort((a, b) => (b.peak_score || 0) - (a.peak_score || 0) || String(b.last_evidence_at).localeCompare(String(a.last_evidence_at))).slice(0, 6), nNew = r.incidents.filter(isNewInc).length;
+  el.innerHTML = `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h3 style="margin:0">${r.open ? `▲ ${r.open} open incident${r.open > 1 ? "s" : ""}` : "✓ No open incident"}</h3>
+      ${nNew ? `<span class="badge b-blue">${nNew} with new evidence</span>` : ""}<span style="flex:1"></span><a href="#/incidents">See all incidents →</a></div>
+    <div class="sub">An incident opens as soon as linked suspicious events pile up — while it is happening, not the next day. Highest score reached first.</div>
+    ${L.length ? `<div class="look">${L.map(incCard).join("")}</div>` : ""}`;
+}
+
+/* =============================================================== live feed (home) */
+let liveTimer = null, liveSeen = 0;
+const LIVE_N = 40;
+async function liveFeed(first){
+  const el = $("#livecard"); if(!el) return;
+  const who = localStorage.getItem("liveUser") || "";
+  let f;
+  try{ f = await api(`/api/live?limit=${LIVE_N}` + (who ? `&user=${encodeURIComponent(who)}` : "")); }
+  catch(e){ el.innerHTML = `<div class="empty">Live feed unavailable: ${esc(e.message)}</div>`; return; }
+  const L = f.live, now = f.now, last = f.rows[0];
+  const ago = s => s < 90 ? `${Math.round(s)} s ago` : s < 5400 ? `${Math.round(s / 60)} min ago` : s < 172800 ? `${Math.round(s / 3600)} h ago` : `${Math.round(s / 86400)} days ago`;
+  const nextRaw = L.next ? Math.round((new Date(L.next) - new Date()) / 1000) : null, late = nextRaw != null && nextRaw < -15, nextIn = nextRaw == null ? null : Math.max(0, nextRaw);
+  const scored = f.rows.filter(r => r.score), alerts = scored.filter(r => r.score.verdict === "alert");
+  const prevSeen = liveSeen; liveSeen = Math.max(liveSeen, ...f.rows.map(r => r.received_ts));
+  const waitTxt = !L.running ? "not scored — the Behavior Agent is not running" : L.busy ? "being scored now…" : late ? "waiting — the next live pass is late (the agent is busy)" : nextIn != null ? `waiting — scored in about ${nextIn} s` : "waiting for the next live pass";
+  const row = r => { const x = r.score, isNew = !first && r.received_ts > prevSeen;
+    let sc;
+    if(x && x.verdict === "not scored") sc = `${NS} ${x.status === "live" ? '<span class="badge b-blue">live</span>' : ""}`;
+    else if(x){ const ratio = Math.min(1.6, x.surprise / x.limit), col = x.verdict === "alert" ? C.crit : x.verdict === "provisional" ? C.neutral : C.s1;
+      sc = `<svg width="90" height="10" style="vertical-align:middle"><rect width="90" height="10" rx="5" fill="#eef0f3"/><rect width="${Math.max(3, ratio / 1.6 * 90)}" height="10" rx="5" fill="${col}"/><line x1="56" x2="56" y1="-2" y2="12" stroke="#191919" stroke-width="1.5"/></svg>
+        <b style="margin-left:6px">${fx(x.surprise, 2)}</b><span class="mut"> / ${x.limit}</span><div style="margin-top:3px">${V(x.verdict)} ${x.status === "live" ? '<span class="badge b-blue">live</span>' : '<span class="badge b-grey">final</span>'}</div>`; }
+    else sc = `<span class="wait">${L.running ? '<span class="spin"></span>' : "○"} ${esc(waitTxt)}</span>`;
+    return `<tr class="${isNew ? "new" : ""} ${x ? "click" : ""}" ${x ? `onclick="showEvent('${x.module}','${esc(x.event_id)}')"` : ""}>
+      <td class="t">${esc(r.time.slice(11))}<div class="mut" style="font-size:11px">${esc(r.time.slice(0, 10))}</div></td>
+      <td><a onclick="event.stopPropagation();location.hash='#/user/${esc(r.user)}'"><b>${esc(r.user)}</b></a></td><td>${esc(r.source)}</td>
+      <td class="small">${esc(r.what)}${x && x.module === "http" ? '<div class="mut" style="font-size:11px">web visits are scored per hour: this is the score of the hour</div>' : ""}</td>
+      <td style="white-space:nowrap">${sc}</td></tr>`; };
+  const pts = scored.filter(r => r.score.verdict !== "not scored").map(r => ({...r.score, time: r.score.time}));
+  el.innerHTML = `
+   <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:10px">
+     <h3 style="margin:0">Events received from the Data Agent</h3>
+     <select id="liveUser" style="border:1px solid var(--line);border-radius:7px;padding:4px 8px;font:inherit;font-size:13px">
+       <option value="">all employees</option>${f.users.map(u => `<option value="${esc(u)}" ${u === who ? "selected" : ""}>${esc(u)}</option>`).join("")}</select>
+     <span class="small mut">refreshes every 5 s</span></div>
+   <div class="tiles" style="margin-bottom:12px">
+     <div class="tile"><div class="l">Last event received</div><div class="v" style="font-size:20px">${last ? esc(last.received) : "–"}</div><div class="d">${last ? ago(now - last.received_ts) : "nothing received yet"}</div></div>
+     <div class="tile"><div class="l">Received today</div><div class="v" style="font-size:20px">${f.received_today}</div><div class="d">all employees</div></div>
+     <div class="tile"><div class="l">Live scoring</div><div class="v" style="font-size:20px">${!L.running ? "off" : L.busy ? "scoring…" : late ? "late" : nextIn != null ? `next in ${nextIn} s` : "on"}</div><div class="d">${L.running ? `every ${L.every_seconds || 60} s · last ${esc((L.last || "–").slice(11, 19))}` : "start the Behavior Agent"}</div></div>
+     <div class="tile"><div class="l">Shown below</div><div class="v" style="font-size:20px">${scored.length} scored</div><div class="d">${alerts.length} alerts · ${f.rows.length - scored.length} waiting</div></div>
+   </div>
+   ${pts.length ? `<div class="sub" style="margin-bottom:2px">The ${pts.length} scored events below: height = surprise as a % of the limit of their source (above the red line = alert). Click a dot.</div>${eventScatter(pts, p => showEvent(p.module, p.event_id))}` : ""}
+   ${f.rows.length ? `<table class="feed" style="margin-top:8px"><tr><th>Time</th><th>Employee</th><th>Source</th><th>What happened</th><th>Score (surprise / limit)</th></tr>${f.rows.map(row).join("")}</table>
+     <div class="small mut" style="margin-top:6px">Newest first (last ${LIVE_N}). Click a scored event to see how its score was calculated. <b>live</b> = scored during the day with last night's card; <b>final</b> = scored at the night close.</div>`
+     : '<div class="empty">No event received yet.</div>'}
+   <details style="margin-top:12px" ${f.received_today ? "" : "open"}><summary>How to try it yourself</summary><div class="how" style="margin-top:8px">
+     <b>1.</b> Start the Data Agent server (normal PowerShell): <code>cd C:\\Users\\DELL\\Desktop\\insider_agent_new</code>, <code>$env:INGEST_TOKEN = (Get-Content config.json | ConvertFrom-Json).token</code>, <code>$env:RAW_DB = "data\\raw_events.db"</code>, <code>uvicorn server.app:app --host 127.0.0.1 --port 8000</code><br>
+     <b>2.</b> Start the collectors (PowerShell <b>as administrator</b>): <code>cd C:\\Users\\DELL\\Desktop\\insider_agent_new</code>, <code>python -m shared.run_agents --config config.json</code><br>
+     <b>3.</b> Keep the Behavior Agent running: <code>python -m cyberia.behavior_agent.service</code><br>
+     <b>4.</b> Do something: open a website, create or copy a file, plug a USB key, log off and on. It appears here when the server receives it (a few seconds), then gets its score at the next live pass (about 1 minute).</div></details>`;
+  el.querySelector("#liveUser").onchange = e => { localStorage.setItem("liveUser", e.target.value); liveSeen = 0; liveFeed(true); };
+  bindCharts();
+}
+
+/* =============================================================== all employees */
+async function employees(){
+  navOn("emp");
+  const o = await loadOverview(), T = truthOn(), lim = o.limits;
+  $("#app").innerHTML = `<div class="top"><h1>All employees</h1><span class="crumb">${o.employees.length} employees · activity up to ${esc(o.through)}</span></div>
+  <div class="card"><table><tr><th>Employee</th><th>Attention priority</th><th>Last 28 days</th><th>Risk score now</th><th>Data</th><th class="n">Today (live)</th><th class="n">Active days</th><th>First activity</th>${T ? "<th>Truth</th>" : ""}</tr>
+   ${o.employees.map(e => `<tr class="click" onclick="location.hash='#/user/${e.user}'">
+     <td><b>${esc(e.user)}</b> <span class="mut small">${esc(e.origin || "")}</span></td><td>${P(e.priority)} <b style="margin-left:6px">${e.score}</b></td>
+     <td>${spark(e.trend, lim)}</td>
+     <td>${(() => { const r = ((RISK && RISK.users) || {})[e.user]; return r ? `${scorePill(r.score)} ${r.alert ? `<span class="badge b-crit">${r.score >= 90 ? "ALERT" : "incident open"}</span>` : ""}` : '<span class="mut small">–</span>'; })()}</td>
+     <td>${e.data_problem ? `<span class="badge b-grey" title="${esc(e.data_problem)}">○ missing</span>` : '<span class="mut small">ok</span>'}</td>
+     <td class="n">${e.live_events ? `${e.live_events}${e.live_alerts ? ` · <b style="color:#a52424">${e.live_alerts} ▲</b>` : ""}` : '<span class="mut">–</span>'}</td>
+     <td class="n">${e.active_days}</td><td class="t">${esc((e.first || "").slice(0, 10))}</td>
+     ${T ? `<td>${e.truth_days ? `<span class="badge b-truth">${e.truth_days} days</span>` : '<span class="mut small">–</span>'}</td>` : ""}</tr>`).join("")}</table></div>`;
+  stamp(); every(30000, () => { if(!modalOpen() && location.hash === "#/employees") employees(); });
+}
+
+/* =============================================================== one employee (tabs) */
+const U0 = u => ({user: u, tab: "overview", day: "", module: "", verdict: "", q: "", offset: 0, sort: "recent", ep: "all", eday: "", jAll: false, ovAll: false});
+let U = U0(null), D = null;
+/* a day clicked in a chart: its events in a window (click one to see it in plain words) */
+async function goDay(day){
+  const r = await api(`/api/user/${encodeURIComponent(U.user)}/events?day=${day}&limit=2000&sort=time`);
+  $("#mbody").innerHTML = `<h3 style="margin-top:0">${esc(U.user)} · ${esc(WD(day))} ${esc(day)}</h3>
+    <div class="small mut" style="margin-bottom:8px">${r.total} events · ${r.alerts} red. Click an event to see it in plain words.</div>
+    <table><tr><th>Time</th><th>Source</th><th>What happened</th><th>Score</th></tr>
+    ${r.rows.map(e => `<tr class="click" onclick="showEvent('${e.module}','${esc(e.event_id)}')"><td class="t">${esc(String(e.time).slice(11, 19))}</td><td>${esc(e.source)}</td>
+      <td class="small" style="word-break:break-all">${esc(e.what)}</td><td style="white-space:nowrap">${surpriseBar(e, 70)}</td></tr>`).join("")}</table>`;
+  $("#modal").style.display = "block";
+}
+
+async function userPage(u, tab){
+  navOn("emp");
+  if(U.user !== u) U = U0(u);
+  U.tab = tab || "overview";
+  if(!OV) await loadOverview().catch(() => {});
+  renderSide(u);
+  D = await api("/api/user/" + encodeURIComponent(u));
+  const d = D, rk = d.risk || {};
+  $("#app").innerHTML = `
+   <div class="crumb"><a href="#/employees">All employees</a> › ${esc(d.user)}</div>
+   <div class="top" style="margin-top:6px"><h1>${esc(d.user)}</h1>
+     ${S(rk.state || "NORMAL")}
+     ${d.data_problem ? `<span class="badge b-grey" title="${esc(d.data_problem)}">○ missing data</span>` : ""}
+     ${(d.live || []).length ? `<span class="badge b-blue">${d.live.length} events today (live)</span>` : ""}
+     <span class="crumb">attention priority ${d.score} (${esc(d.priority)}) · ${esc(d.origin || "")} · since ${esc((d.first || "").slice(0, 10))}</span></div>
+   <div id="tab"></div>`;
+  tOverview(d);
+  bindCharts(); stamp();
+  every(60000, () => { if(!modalOpen() && location.hash.startsWith("#/user/" + encodeURIComponent(u)) ) userPage(u); });
+}
+
+function priorityChart(d){
+  const h = d.history, lim = d.limits, T = truthOn(); if(!h.length) return "";
+  const truthD = new Set(Object.keys(d.truth_days || {}));
+  return lineChart({title: "attention priority", xs: h.map(x => x.day), xLab: x => x.slice(5), height: 220,
+    series: [{name: "attention priority", color: C.s1, values: h.map(x => x.score), area: true}],
+    bars: {name: "points that day", color: C.light, values: h.map(x => x.points)},
+    refs: [{y: lim.review, label: `review ${lim.review}`, color: C.warn}, {y: lim.investigate, label: `investigate ${lim.investigate}`, color: C.crit}],
+    shade: T ? new Set(h.map((x, i) => truthD.has(x.day) ? i : -1).filter(i => i >= 0)) : null,
+    extraTip: i => T && truthD.has(h[i].day) ? [{value: "attack day", label: "(ground truth)"}] : [],
+    onClick: i => goDay(h[i].day)});
+}
+const dayColor = x => x.points ? C.crit : x.alerts ? C.serious : x.provisional ? "#d4d7dc" : x.clean ? "#9bd8a5" : "#e3e6ea";
+const dayTip = x => ({head: x.day, rows: [{value: x.events, label: "events"}, {value: x.alerts, label: "alerts"}, ...(x.points ? [{value: "+" + x.points, label: "points"}] : []),
+  {value: x.points ? "gave points" : x.alerts ? "alerts, no points" : x.provisional ? "provisional only" : x.clean ? "clean day" : "other day"},
+  ...(truthOn() && x.truth.length ? [{value: "attack", label: x.truth.join(", ")}] : [])]});
+const calLegend = T => `<div class="legend"><span><i style="background:${C.crit}"></i>gave points</span><span><i style="background:${C.serious}"></i>alerts, no points</span><span><i style="background:#d4d7dc"></i>provisional only</span><span><i style="background:#9bd8a5"></i>clean day (learnt by the card)</span><span><i style="background:#e3e6ea"></i>other day</span>${T ? '<span><i style="background:#191919;border-radius:6px;width:6px;height:6px;vertical-align:1px"></i>attack (truth)</span>' : ""}</div>`;
+
+async function loadOvTl(){
+  const u = U.user, n = U.tlDays || 30;
+  const r = await api(`/api/user/${encodeURIComponent(u)}/risk-timeline?days=${n}`).catch(() => null);
+  if(!$("#ov-tl") || U.user !== u) return;
+  document.querySelectorAll('[onclick^="U.tlDays"]').forEach(b => b.classList.toggle("b-on", b.textContent === `${n} days`));
+  $("#ov-tl").innerHTML = r ? timelineHtml(r.steps, r.now, r.alert_at) : '<div class="empty">No risk data yet.</div>';
+}
+function tOverview(d){
+  const lim = d.limits, T = truthOn(), rk = d.risk || {}, liveA = (d.live || []).filter(x => x.verdict === "alert").length;
+  $("#tab").innerHTML = `
+  <div class="tiles">
+    <div class="tile"><div class="l">Attention priority</div><div class="v">${d.score}</div><div class="d">${d.priority === "investigate" ? "at the investigate level" : d.priority === "review" ? "at the review level" : "under the review level"}</div></div>
+    <div class="tile"><div class="l">Days with activity</div><div class="v">${d.active_days}</div><div class="d">${esc((d.first || "").slice(0, 10))} → ${esc((d.last || "").slice(0, 10))}</div></div>
+    <div class="tile"><div class="l">Firm alerts</div><div class="v">${d.alerts.filter(a => a.verdict === "alert").length}</div><div class="d">of ${d.n.toLocaleString()} events (final)</div></div>
+    <div class="tile"><div class="l">Today, live</div><div class="v">${(d.live || []).length}</div><div class="d">${liveA} alerts · replaced at night</div></div>
+  </div>
+  <div class="grid2">
+   <div class="card"><h3>Day score</h3><div class="sub">The model's score of each whole day (the daily summary of the employee's activity), against its limit. Above the limit = unusual day (+2.5 points).</div>
+     <div id="ov-day"><div class="small mut">loading…</div></div>
+     ${d.data_problem ? `<div class="small" style="margin-top:8px;color:#8a5a00">○ Missing data: ${esc(d.data_problem)}</div>` : ""}</div>
+   <div class="card"><h3>Risk score now</h3><div class="sub">Updated every minute: each red event raises the score based on the ones before it, ordinary events add nothing, everything fades with time. 90 = alert.</div>
+     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="font-size:30px;font-weight:700;color:${scoreCol(rk.score || 0)}">${rk.score ?? 0}<span style="font-size:15px;color:var(--ink2)">/100</span></span>${rk.alert ? `<span class="badge b-crit">${(rk.score || 0) >= 90 ? "ALERT" : "ALERT · incident still open"}</span>` : ""}${S(rk.state || "NORMAL")}<span class="mut small">slow clock ${rk.long ?? 0} · fast clock ${rk.short ?? 0}</span></div>
+     ${(rk.incidents || []).length ? `<div style="margin-top:10px"><b>Incidents</b>${rk.incidents.map(x => `<div class="small" style="margin-top:4px"><a href="#/incident/${encodeURIComponent(x.id)}">${esc(x.id)}</a>
+        ${x.status === "open" ? '<span class="badge b-crit">open</span>' : '<span class="badge b-grey">closed</span>'} ${esc(x.trigger)} · ${x.n_evidence} evidence · last ${esc((x.last_evidence_at || "").slice(0, 16))}</div>`).join("")}</div>`
+       : '<div class="small mut" style="margin-top:10px">No incident for this employee.</div>'}</div>
+  </div>
+  <div class="card"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h3 style="margin:0">How the risk score built up</h3><span style="flex:1"></span>
+     ${[30, 90, 365].map(n => `<button class="btn ${(U.tlDays || 30) === n ? "b-on" : ""}" onclick="U.tlDays=${n};loadOvTl()">${n} days</button>`).join("")}</div>
+    <div class="sub">Every red event of ${esc(d.user)}, in time order, and the risk score just after it (0–100). Each one builds on the ones before; ordinary events between them add nothing. Click an event to see it in plain words.</div>
+    <div id="ov-tl"><div class="small mut">loading…</div></div></div>
+  <div class="card"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h3 style="margin:0">Most suspicious events</h3>
+     <span style="flex:1"></span><span class="small mut">period:</span>
+     <button class="btn ${U.ovAll ? "" : "b-on"}" onclick="U.ovAll=false;loadOvTop()">last 28 days</button><button class="btn ${U.ovAll ? "b-on" : ""}" onclick="U.ovAll=true;loadOvTop()">all days</button></div>
+    <div class="sub">The events the model found the most surprising for ${esc(d.user)}, highest first (surprise as a share of the limit of their source). The model does not know what is malicious: it shows what is the most unexpected. Click an event to see why.</div>
+    <div id="ov-top"><div class="small mut">loading…</div></div></div>
+  <div class="card"><h3>Attention priority over time</h3><div class="sub">Line = attention priority; light columns = points of that day. Click a day to see its events.</div>
+    ${priorityChart(d)}
+    <div class="legend"><span><i class="ln" style="background:${C.s1}"></i>attention priority</span><span><i style="background:${C.light}"></i>points of that day</span><span><i class="ln" style="background:${C.warn}"></i>review</span><span><i class="ln" style="background:${C.crit}"></i>investigate</span>${T ? '<span><i style="background:#191919;opacity:.2"></i>attack day (truth)</span>' : ""}</div></div>
+  <div class="card"><h3>Every day</h3><div class="sub">One square per day. Click a day to see its events.</div>
+    ${calendar({days: d.days, color: dayColor, tip: dayTip, mark: x => T && x.truth.length, onClick: x => goDay(x.day)})}
+    ${calLegend(T)}</div>`;
+  loadOvDay(); loadOvTop(); loadOvTl();
+}
+async function loadOvDay(){
+  const u = U.user, r = await api(`/api/user/${encodeURIComponent(u)}/events?module=volume&limit=2000&sort=time`);
+  if(U.user !== u || !$("#ov-day")) return;
+  const rows = r.rows; if(!rows.length){ $("#ov-day").innerHTML = '<div class="small mut">No day scored yet.</div>'; return; }
+  const last = rows[rows.length - 1], dd = (D.days || []).find(z => z.day === last.day) || {}, lim = last.limit;
+  $("#ov-day").innerHTML = `
+    <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-top:4px">
+      <span class="small mut">last day</span><a onclick="goDay('${last.day}')"><b>${esc(WD(last.day))} ${esc(last.day)}</b></a>
+      <span style="font-size:26px;font-weight:700;${last.verdict === "alert" ? "color:#a52424" : ""}">${fx(last.surprise, 2)}</span><span class="mut">/ limit ${lim}</span>
+      ${V(last.verdict)} ${dd.points ? `<span class="badge b-crit">+${dd.points} points</span>` : '<span class="small mut">0 points</span>'}${last.status === "live" ? ' <span class="badge b-blue">live</span>' : ""}</div>
+    <div class="small" style="margin:4px 0 2px">Most unexpected in this day: <b>${esc(last.top_meaning)}</b></div>
+    ${lineChart({title: "day score", xs: rows.map(x => x.day), xLab: x => x.slice(5), height: 200, W: 600,
+      series: [{name: "day score (surprise)", color: C.s1, values: rows.map(x => x.surprise), area: true}],
+      refs: [{y: lim, label: `limit ${lim}`, color: C.crit}], yFmt: v => (Math.round(v * 10) / 10).toString(), endValue: false,
+      extraTip: i => [{value: rows[i].verdict}, {value: rows[i].top_meaning.slice(0, 60), label: ""}], onClick: i => goDay(rows[i].day)})}
+    <div class="legend"><span><i class="ln" style="background:${C.s1}"></i>day score</span><span><i class="ln" style="background:${C.crit}"></i>limit</span>
+      <span class="mut">${rows.filter(x => x.verdict === "alert").length} of ${rows.length} days above the limit · click a day to open it</span></div>`;
+  bindCharts();
+}
+async function loadOvTop(){
+  const u = U.user, days = (D.days || []).map(z => z.day), lastD = days[days.length - 1] || "";
+  const qs = new URLSearchParams({sort: "surprise", limit: 10});
+  let label = "all days";
+  if(!U.ovAll && lastD){ const t = new Date(lastD + "T00:00:00"); t.setDate(t.getDate() - 27);
+    const from = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`; qs.set("day_from", from); label = `${from} → ${lastD}`; }
+  const r = await api(`/api/user/${encodeURIComponent(u)}/events?` + qs), T = truthOn();
+  if(U.user !== u || !$("#ov-top")) return;
+  document.querySelectorAll("#tab .b-on").forEach(b => b.classList.remove("b-on"));
+  [...document.querySelectorAll("#tab .btn")].filter(b => b.textContent === (U.ovAll ? "all days" : "last 28 days")).forEach(b => b.classList.add("b-on"));
+  $("#ov-top").innerHTML = r.rows.length ? `<table><tr><th>#</th><th>When</th><th>Source</th><th>What happened (logs)</th><th>Surprise / limit</th><th>Verdict</th><th>Most unexpected</th>${T ? "<th>Truth</th>" : ""}</tr>
+    ${r.rows.map((x, i) => `<tr class="click" onclick="showEvent('${x.module}','${esc(x.event_id)}')"><td class="n mut">${i + 1}</td>
+      <td class="t">${esc(x.day)}<div class="mut" style="font-size:11px">${x.module === "volume" ? "whole day" : esc(x.time.slice(11, 16))}</div></td><td>${esc(x.source)}</td>
+      <td class="small" style="word-break:break-word">${esc(x.what)}</td><td style="white-space:nowrap">${surpriseBar(x)}</td><td>${V(x.verdict)}</td>
+      <td class="small" style="min-width:140px">${esc(x.top_meaning)}</td>${T ? `<td>${x.truth ? `<span class="badge b-truth">${esc(x.truth)}</span>` : ""}</td>` : ""}</tr>`).join("")}</table>
+    <div class="small mut" style="margin-top:6px">${esc(label)} · ${r.alerts} alerts out of ${r.total} events</div>`
+    : '<div class="empty">No event in this period.</div>';
+}
+
+/* every card with a title gets a ▾ / ▸ button that hides or shows its content (remembered per title) */
+const foldKey = h => "fold-" + h.textContent.replace(U && U.user ? new RegExp(U.user, "g") : /$^/, "").replace(/\s+/g, " ").trim().toLowerCase();
+function addFolds(){
+  document.querySelectorAll("#app .card").forEach(card => {
+    if(card.querySelector(":scope > .fold-b")) return;
+    const first = card.firstElementChild; if(!first) return;
+    const h = first.tagName === "H3" ? first : first.querySelector(":scope > h3"); if(!h) return;
+    const head = first, key = foldKey(h), open = localStorage.getItem(key) !== "closed";
+    const body = document.createElement("div"); body.className = "fold-b";
+    while(head.nextSibling) body.appendChild(head.nextSibling);
+    card.appendChild(body);
+    if(head === h){ const row = document.createElement("div"); row.className = "fold-h"; card.insertBefore(row, h); row.appendChild(h); }
+    const hd = card.firstElementChild; hd.classList.add("fold-h");
+    const a = document.createElement("span"); a.className = "fold-a"; a.title = "hide / show"; hd.appendChild(a);
+    const set = o => { body.style.display = o ? "" : "none"; a.textContent = o ? "▾" : "▸"; card.classList.toggle("folded", !o); };
+    set(open);
+    hd.addEventListener("click", e => { if(e.target.closest("button,select,input,a,label,option")) return;
+      const o = body.style.display === "none"; localStorage.setItem(key, o ? "open" : "closed"); set(o); });
+  });
+}
+new MutationObserver(() => { cancelAnimationFrame(window._foldRaf); window._foldRaf = requestAnimationFrame(addFolds); })
+  .observe(document.getElementById("app"), {childList: true, subtree: true});
+const WD = d => new Date(d + "T00:00:00").toLocaleDateString("en", {weekday: "long"});
+const ratioOf = x => x.limit ? x.surprise / x.limit : 0;
+function surpriseBar(x, w){
+  if(x.verdict === "not scored") return NS;
+  w = w || 96; const ratio = Math.min(1.6, ratioOf(x)), col = x.verdict === "alert" ? C.crit : x.verdict === "provisional" ? C.neutral : C.s1;
+  return `<svg width="${w}" height="10" style="vertical-align:middle"><rect width="${w}" height="10" rx="5" fill="#eef0f3"/><rect width="${Math.max(2, ratio / 1.6 * w)}" height="10" rx="5" fill="${col}"/><line x1="${w / 1.6}" x2="${w / 1.6}" y1="-2" y2="12" stroke="#191919" stroke-width="1.5"/></svg> <b>${fx(x.surprise, 2)}</b><span class="mut"> / ${x.limit}</span>`;
+}
+/* =============================================================== one event, explained */
+async function showEvent(m, id){
+  const e = await api(`/api/event/${m}/${encodeURIComponent(id)}`), T = truthOn();
+  if(e.verdict === "not scored"){
+    $("#mbody").innerHTML = `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="font-size:20px;font-weight:700">${esc(e.user)} · ${esc(e.source)}</span>${NS}</div>
+      <div class="small mut" style="margin-top:4px">${esc(e.time)}</div>
+      <div class="card" style="margin:12px 0"><b>What happened:</b> ${esc(e.what)}</div>
+      <div class="small">${esc(e.user)} has no personal card yet. The model is still learning what is normal for this person (it needs about 2 weeks of
+      their own clean days), so this event has <b>no score, no alert and no risk</b>. Scoring starts by itself once the card exists.</div>`;
+    $("#modal").style.display = "block"; return;
+  }
+  const lim = e.limit, k = e.top_k, ratio = Math.min(1.6, e.surprise / lim), col = e.verdict === "alert" ? C.crit : e.verdict === "provisional" ? C.neutral : C.s1;
+  const pct = lim ? Math.round(e.surprise / lim * 100) : null, a = e.about || {};
+  const verdictLine = e.verdict === "alert" ? `<b>Red alert.</b> This was more unusual than the model allows for a ${esc(e.source)} event.`
+    : e.verdict === "provisional" ? `<b>Unusual, but not counted.</b> ${esc(e.user)} is still too new to judge this kind of event, so it gives no points.`
+    : `<b>Normal.</b> Nothing unusual for the model.`;
+  const boxCol = e.verdict === "alert" ? "#fdecec" : e.verdict === "provisional" ? "#f1f2f4" : "#eaf5ee";
+  $("#mbody").innerHTML = `
+   <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="font-size:20px;font-weight:700">${esc(e.user)} · ${esc(e.source)}</span>${V(e.verdict)}
+     ${e.status === "live" ? ' <span class="badge b-blue">scored during the day — final score tonight</span>' : ""}${T && e.truth ? `<span class="badge b-truth">truth: ${esc(e.truth)}</span>` : ""}</div>
+   <div class="mut" style="margin:2px 0 10px">${esc(WD(e.day))} ${esc(e.time)}</div>
+   <div style="font-size:15px;margin-bottom:12px"><span class="mut">What happened:</span> <b style="word-break:break-all">${esc(e.what)}</b></div>
+   <div style="background:${boxCol};border-radius:10px;padding:12px 14px;margin-bottom:12px">
+     <div style="margin-bottom:8px">${verdictLine}</div>
+     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="small">How unusual:</span>
+       <svg width="260" height="14" style="vertical-align:middle"><rect width="260" height="14" rx="7" fill="#fff"/><rect width="${Math.max(6, ratio / 1.6 * 260)}" height="14" rx="7" fill="${col}"/>
+         <line x1="${260 / 1.6}" x2="${260 / 1.6}" y1="0" y2="14" stroke="#191919" stroke-width="2"/></svg>
+       <span class="small">${pct !== null ? `<b>${pct}%</b> of the alert line (the black mark = 100%)` : ""}</span></div>
+   </div>
+   ${e.inputs.length ? `<h4 style="margin:4px 0 4px">What the model found strange</h4><div class="small mut" style="margin-bottom:4px">Most strange first. This says <i>what</i> was unusual, not <i>why</i>.</div>
+     <ul style="margin:0 0 12px 18px;padding:0">${e.inputs.slice(0, k).map(x => `<li>${esc(x.meaning || x.input)}</li>`).join("")}</ul>` : ""}
+   <h4 style="margin:4px 0 4px">About ${esc(e.user)}</h4>
+   <ul style="margin:0 0 12px 18px;padding:0" class="small">
+     <li>Seen since <b>${esc(a.first_seen || "?")}</b>, active on <b>${a.days_with_activity ?? "?"}</b> day(s).${(a.days_with_activity || 0) < 30 ? " <b>Little history:</b> many normal things still look new to the model." : ""}</li>
+     <li>Own normal-behaviour card: ${esc(a.personal_card || "?")}.</li>
+     ${(a.sources_not_collected_on_this_computer || []).length ? `<li>Not collected on this computer: ${esc(a.sources_not_collected_on_this_computer.join(", "))} (so the picture is partial).</li>` : ""}
+     <li>Attention priority now: <b>${esc(a.attention_priority || "normal")}</b>.</li>
+   </ul>
+   ${e.verdict === "alert" ? `<div class="card" style="margin:0 0 12px;border-left:4px solid ${C.crit}"><h3 style="margin-top:0">What the AI thinks</h3><div id="ev-ai"><span class="mut">The AI is reading this alert…</span></div></div>` : ""}
+   <details style="margin-top:6px"><summary style="cursor:pointer;font-weight:600">How the score was calculated (the numbers)</summary>
+   <svg class="ch" viewBox="0 0 1000 58" style="margin:8px 0 10px"><rect x="0" y="20" width="1000" height="14" rx="7" fill="#eef0f3"/>
+     <rect x="0" y="20" width="${Math.max(14, ratio / 1.6 * 1000)}" height="14" rx="7" fill="${col}"/>
+     <line x1="625" x2="625" y1="12" y2="42" stroke="#191919" stroke-width="2"/><text x="625" y="55" text-anchor="middle" style="fill:#191919">limit ${lim}</text>
+     <text x="${Math.min(960, Math.max(40, ratio / 1.6 * 1000))}" y="13" text-anchor="middle" style="fill:#191919;font-weight:600">surprise ${fx(e.surprise, 2)}</text></svg>
+   <div class="step"><div class="num">1</div><div class="body"><b>The model rebuilds the event</b> from ${esc(e.user)}'s previous events (up to 127) and gives one error per input.</div></div>
+   <div class="step"><div class="num">2</div><div class="body"><b>Each error is measured with a ruler</b> — the normal error size for that input.
+     Ruler used: <b>${e.card_info.source === "personal" ? `personal card (${e.card_info.own_events} own normal events, ${e.card_info.clean_days} clean days)` : e.card_info.source === "group" ? "group card (colleagues)" : esc(e.card_info.source || "generic ruler of the model")}</b>.
+     ${e.inputs.length ? `<table style="margin-top:6px"><tr><th>Input</th><th>Meaning</th><th class="n">Error</th><th class="n">Ruler</th><th class="n">Error ÷ ruler</th><th class="n">log1p</th><th class="n">With generic ruler</th></tr>
+      ${e.inputs.map((x, i) => `<tr class="${i < k ? "top3" : ""}"><td><code>${esc(x.input)}</code></td><td class="small">${esc(x.meaning)}</td><td class="n">${x.error}</td><td class="n">${x.ruler}</td><td class="n">${x.ratio}</td><td class="n"><b>${x.value}</b></td><td class="n mut">${x.generic_value}</td></tr>`).join("")}</table>
+      <div class="small mut">Highlighted: the ${k} biggest values.</div>` : ""}</div></div>
+   <div class="step"><div class="num">3</div><div class="body"><b>Surprise = average of the ${k} biggest values</b>${e.calc.values.length ? ` = (${e.calc.values.join(" + ")}) ÷ ${k} = <b>${e.calc.mean}</b>` : ""} → <b>${fx(e.surprise, 3)}</b>
+     <span class="mut small">(with the generic ruler: ${e.generic.toFixed(3)} → ${e.generic_verdict})</span></div></div>
+   <div class="step"><div class="num">4</div><div class="body"><b>Compare with the limit of ${esc(e.source)}: ${lim}</b> (fixed, same for everybody) → ${V(e.verdict)}
+     ${e.provisional_reason ? `<div class="small">Provisional because ${esc(e.provisional_reason)}: shown, but 0 points.</div>` : ""}
+     <div class="small mut">Rarer than ${(e.risk * 100).toFixed(3)}% of the model's normal training events of this source.</div></div></div>
+   ${e.previous.length ? `<h4 style="margin:16px 0 4px">The 5 events just before (context the model saw)</h4><table>${e.previous.map(x => `<tr><td class="t">${esc(x.time)}</td><td>${esc(x.source)}</td><td class="small">${esc(x.what)}</td><td class="n">${fx(x.surprise, 2)} / ${x.limit}</td><td>${V(x.verdict)}</td></tr>`).join("")}</table>` : ""}
+   </details>`;
+  $("#modal").style.display = "block";
+  window._evKey = m + ":" + id;
+  if(e.verdict === "alert") explainEvent(m, id, false);
+}
+async function explainEvent(m, id, force){
+  const box = () => $("#ev-ai");
+  if(force && box()) box().innerHTML = '<span class="mut">The AI is reading this alert again…</span>';
+  let x;
+  try { x = await api(`/api/event/${m}/${encodeURIComponent(id)}/explain${force ? "?force=true" : ""}`); }
+  catch(err){ if(box()) box().innerHTML = `<span style="color:#a52424">Could not reach the AI: ${esc(err.message || err)}</span>`; return; }
+  if(!box() || window._evKey !== m + ":" + id) return;   // the window was closed or another event opened
+  if(x.status !== "explained"){
+    box().innerHTML = `<span style="color:#a52424">No explanation this time (${esc(x.error || x.status)}).</span> <button class="btn" onclick="explainEvent('${m}','${esc(id)}',true)">Try again</button>`;
+    return;
+  }
+  const tone = {"new employee or little history": "#5b6b82", "ordinary activity that looks unusual": "#2f7d4f",
+                "a change worth checking": "#b26a00", "could be malicious": "#a52424"}[x.most_likely] || "#555";
+  box().innerHTML = `
+    <div style="margin-bottom:8px">Most likely: <span class="badge" style="background:${tone};color:#fff;font-size:13px">${esc(x.most_likely)}</span></div>
+    <p style="margin:6px 0">${esc(x.in_plain_words)}</p>
+    <p class="small" style="margin:6px 0"><b>Why:</b> ${esc(x.why)}</p>
+    <div class="small"><b>It could be:</b><ul style="margin:4px 0 6px 18px;padding:0">${(x.possible_explanations || []).map(p =>
+      `<li>${p.innocent ? '<span class="badge" style="background:#eaf5ee;color:#2f7d4f">innocent</span>' : '<span class="badge" style="background:#fdecec;color:#a52424">needs a look</span>'} ${esc(p.explanation)}</li>`).join("")}</ul></div>
+    ${(x.what_to_check || []).length ? `<div class="small"><b>What to check:</b><ul style="margin:4px 0 6px 18px;padding:0">${x.what_to_check.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>` : ""}
+    <div class="small mut">A hypothesis from the AI (${esc(x.source)}), checked by code: it changes no score and decides nothing. Written ${esc((x.written || "").replace("T", " "))}.
+      <a href="#" onclick="explainEvent('${m}','${esc(id)}',true);return false">Ask again</a></div>`;
+}
+function closeM(){ $("#modal").style.display = "none"; }
+document.addEventListener("keydown", e => { if(e.key === "Escape") closeM(); });
+
+/* =============================================================== system */
+async function systemPage(){
+  navOn("sys");
+  const [s, o] = await Promise.all([api("/api/system"), loadOverview()]);
+  const tk = Object.entries(o.run.tokens_by_module || {}).sort((a, b) => b[1] - a[1]).map(([m, v]) => ({label: SRCN[m] || m, value: v, text: v.toLocaleString(), color: C.s1}));
+  $("#app").innerHTML = `<div class="top"><h1>System</h1><span class="crumb">is everything working?</span></div>
+  <div class="card statusbar">${agentLine(o.agent)}</div>
+  <div class="grid2">
+   <div class="card"><h3>Collector machines</h3><div class="sub">Heartbeats of the Data Agent's collectors.</div>
+    ${s.hosts.length ? `<div class="srcs">${s.hosts.map(h => `<div class="src"><b>${esc(h.host)}</b>${h.age_min < 10 ? '<span class="badge b-good">✓ alive</span>' : `<span class="badge b-grey">○ silent ${h.age_min} min</span>`}
+      <div class="small mut" style="margin-top:4px">last seen ${esc(h.last_seen)}<br>spool ${h.spool} · dropped ${h.dropped}</div></div>`).join("")}</div>` : '<div class="small mut">No heartbeat received yet (the collectors are not running).</div>'}</div>
+   <div class="card"><h3>Events per source (last night close)</h3>${tk.length ? hBars({rows: tk, W: 600, labelW: 110, rowH: 26}) : '<div class="small mut">no run yet</div>'}</div>
+  </div>
+  <div class="grid2">
+   <div class="card"><h3>Events collected per employee (raw store)</h3>
+    ${hBars({W: 600, rows: s.users.map(u => ({label: u.user, value: u.events, text: u.events.toLocaleString(), color: C.s1, tip: [{value: u.events.toLocaleString(), label: "events"}, {value: u.first, label: "first"}, {value: u.last, label: "last"}]})), labelW: 110, rowH: 24})}</div>
+   <div class="card"><h3>Last night close</h3><table>
+    <tr><td>Activity scored up to</td><td>${esc(o.through)}</td></tr><tr><td>Started</td><td>${esc((o.run.started || "").replace("T", " "))}</td></tr><tr><td>Duration</td><td>${o.run.seconds ?? "–"} s</td></tr>
+    ${Object.entries(o.versions || {}).map(([k, v]) => `<tr><td>${esc(k)}</td><td class="small">${esc(v)}</td></tr>`).join("")}</table>
+    <details style="margin-top:10px"><summary>Files the dashboard reads</summary><table>${s.files.map(f => `<tr><td class="small"><code>${esc(f.file)}</code></td><td class="t">${esc(f.updated)}</td></tr>`).join("")}</table></details></div>
+  </div>`;
+  bindCharts(); stamp(); every(15000, () => { if(location.hash === "#/system" && !modalOpen()) systemPage(); });
+}
+
+/* =============================================================== how */
+function howPage(){
+  navOn("how"); clearInterval(timer);
+  const step = (n, t, b) => `<div class="step"><div class="num">${n}</div><div class="body"><b>${t}</b> ${b}</div></div>`;
+  $("#app").innerHTML = `<div class="top"><h1>How it works</h1></div><div class="card" style="max-width:920px">
+  ${step(1, "All the time.", "The Behavior Agent runs by itself. Every minute it scores today's new events <b>live</b> with the frozen model (trained once on CERT r6.2) and last night's personal card. Every night at 00:30 it <b>closes</b> yesterday: the <b>final</b> scores replace the live ones.")}
+  ${step(2, "Error.", "The model rebuilds each event from the employee's events around it, through a narrow passage. Usual behaviour → small error; strange behaviour → big error.")}
+  ${step(3, "Surprise", "= average of the 3 biggest values of <code>log1p(error ÷ ruler)</code>. The ruler is the employee's <b>personal card</b> (their own normal, learnt from clean days older than 14 days).")}
+  ${step(4, "Limit.", "Surprise ≥ the limit of the source → red event (alert). The limits are fixed and the same for everybody.")}
+  ${step(5, "Risk, every minute.", "Each red event adds to the employee's risk: rarer = more, less if the employee is new. Linked events (same file, USB, mail domain, web domain, close in time) count <b>once</b>; repeats count less and less. The risk fades on two clocks: a fast one (hours) and a slow one (days), so there is no fixed window. Every change is written in an audit log.")}
+  ${step(6, "Incidents.", "An incident opens as soon as <b>A</b> one very rare, reliable event, <b>B</b> the slow risk passes its threshold, or <b>C</b> linked suspicious events from several sources pile up. New linked evidence is added to the same incident. Only the administrator closes it; the evidence is never deleted. The thresholds were chosen on data (simulated attacks found, false incidents on normal days).")}
+  ${step(7, "The AI investigates.", "When an incident opens or changes a lot, the Behavior Agent (LLM) reads its evidence and writes facts, links, possible explanations (at least one innocent) and what to check. Code checks every number. It decides nothing and changes no risk. A red event can also be explained alone when you open it.")}
+  <div class="small mut">Full document: cyberia/behavior_agent/HOW_IT_WORKS.md</div></div>`;
+}
+
+/* =============================================================== incidents (risk engine) */
+const ST = {NORMAL: ["b-good", "✓ normal"], MONITORING: ["b-blue", "● monitoring"], SUSPICIOUS: ["b-warn", "◆ suspicious"], INVESTIGATING: ["b-crit", "▲ investigating"]};
+const S = s => { const x = ST[s] || ST.NORMAL; return `<span class="badge ${x[0]}">${x[1]}</span>`; };
+const STC = {NORMAL: C.good, MONITORING: C.s1, SUSPICIOUS: C.warn, INVESTIGATING: C.crit};
+/* risk score 0-100: 90 = an incident opens (A, B or C met). Straight up to 90: half way = 45. */
+const SCC = n => n >= 90 ? "b-crit" : n >= 45 ? "b-warn" : "b-good";
+const scorePill = n => n == null ? '<span class="mut small">–</span>' : `<span class="badge ${SCC(n)}" style="font-variant-numeric:tabular-nums">${n}/100</span>`;
+const scoreCol = n => n >= 90 ? C.crit : n >= 45 ? C.warn : C.good;
+function timelineHtml(steps, now, alertAt, opts = {}){
+  if(!steps.length) return '<div class="empty">No red event in this period: the score stays at 0 (ordinary events add nothing).</div>';
+  const rows = steps.map(t => `${t.ordinary_before ? `<div class="tl-gap">· ${t.ordinary_before.toLocaleString()} ordinary event${t.ordinary_before > 1 ? "s" : ""} in between (they add nothing; the score fades)</div>` : ""}
+    <div class="tl-row ${opts.mark && t.in_this_incident ? "tl-in" : ""}" onclick="showEvent('${esc(t.module)}','${esc(t.event_id)}')" title="${esc(t.reason || "")}">
+      <span class="tl-t">${esc(t.at.slice(5, 16))}</span>
+      <span class="tl-w"><b>${esc(t.source)}</b> · ${esc(String(t.what).slice(0, 110))}${t.kind !== "new red event" ? ' <span class="mut">(its score went back under the line)</span>' : ""}
+        <div class="small mut">${t.surprise != null && t.limit ? `score ${t.surprise} / line ${t.limit}` : ""}${t.most_unusual ? ` · most unusual: ${esc(t.most_unusual)}` : ""}${t.incident ? ` · ${esc(t.incident)}` : ""}</div></span>
+      <span class="tl-d mut small">${t.score_before ?? 0} →</span>${scorePill(t.score_after)}</div>`).join("");
+  const trig = (now && (now.score >= alertAt || now.alert)) || opts.incident;
+  return `<div class="tl">${rows}
+    ${now ? `<div class="tl-row tl-now"><span class="tl-t">now</span><span class="tl-w"><b>Score now</b> <span class="small mut">(faded with time since the last red event)</span></span><span class="tl-d"></span>${scorePill(now.score)}</div>` : ""}</div>
+    <div class="tl-inv ${trig ? "on" : ""}"><div style="display:flex;align-items:center"><b>Investigation</b><span style="flex:1"></span>
+      ${trig ? '<span class="badge b-crit">Triggered</span>' : `<span class="badge b-good">Not triggered (under ${alertAt})</span>`}</div>
+      <div class="small" style="margin-top:4px">${trig ? "The red events are linked or have built up: the Behavior Agent (AI) investigates the whole sequence, not each event alone." : `An incident opens and the AI investigates when the score reaches ${alertAt}.`}</div></div>`;
+}
+const TONE = {"new employee or little history": "#5b6b82", "ordinary activity that looks unusual": "#2f7d4f", "a change worth checking": "#b26a00", "could be malicious": "#a52424"};
+const ML = m => m ? `<span class="badge" style="background:${TONE[m] || "#555"};color:#fff;border-color:transparent">${esc(m)}</span>` : '<span class="mut small">not investigated yet</span>';
+const TRIG = {A: "one very rare, reliable event", B: "risk accumulated over time", C: "linked suspicious events from several sources"};
+let RISK = null;
+const incSeen = () => JSON.parse(localStorage.getItem("incSeen") || "null");
+function markSeen(id, w){ const s = incSeen() || {}; s[id] = w; localStorage.setItem("incSeen", JSON.stringify(s)); }
+const isNewInc = x => { const s = incSeen(); return !!s && (!s[x.id] || s[x.id] < x.updated_wall); };
+
+function toast(html){
+  let t = $("#toast");
+  if(!t){ t = document.createElement("div"); t.id = "toast"; t.style.cssText = "position:fixed;right:18px;bottom:18px;z-index:60;display:flex;flex-direction:column;gap:8px;max-width:380px"; document.body.appendChild(t); }
+  const d = document.createElement("div");
+  d.style.cssText = "background:#191919;color:#fff;border-radius:10px;padding:12px 14px;box-shadow:0 6px 24px rgba(0,0,0,.25);font-size:13.5px;cursor:pointer";
+  d.innerHTML = html; d.onclick = () => d.remove(); t.appendChild(d); setTimeout(() => d.remove(), 12000);
+}
+async function pollIncidents(first){
+  let r; try { r = await api("/api/incidents?status=open"); } catch(e){ return; }
+  const nb = $("#nav-inc-n"); if(nb){ nb.textContent = r.open || ""; nb.style.display = r.open ? "inline-block" : "none"; }
+  document.title = (r.open ? `(${r.open}) ` : "") + "CYBERIA";
+  const seen = incSeen();
+  if(!seen){ const s = {}; r.incidents.forEach(x => s[x.id] = x.updated_wall); localStorage.setItem("incSeen", JSON.stringify(s)); return; }
+  for(const x of r.incidents){
+    if(first){ TOASTED[x.id] = x.updated_wall; continue; }
+    if(!seen[x.id] && !TOASTED[x.id]) toast(`<b>▲ ALERT: ${esc(x.user)} reached ${x.risk_now.score}/100</b><br>${esc(TRIG[x.trigger] || x.trigger)} · ${esc(x.sources.join(", "))}<br><a style="color:#9cc4ff" href="#/incident/${encodeURIComponent(x.id)}">Open it →</a>`);
+    else if(seen[x.id] && seen[x.id] < x.updated_wall && TOASTED[x.id] !== x.updated_wall) toast(`<b>New evidence for ${esc(x.user)}</b><br>${esc(x.id)} · ${x.n_evidence} pieces of evidence<br><a style="color:#9cc4ff" href="#/incident/${encodeURIComponent(x.id)}">Open it →</a>`);
+    TOASTED[x.id] = x.updated_wall;
+  }
+}
+const TOASTED = {};
+setInterval(() => pollIncidents(false), 15000); pollIncidents(true);
+
+function incCard(x){
+  return `<div class="lk" onclick="location.hash='#/incident/${encodeURIComponent(x.id)}'" style="${x.status === "open" ? `border-left:4px solid ${C.crit}` : ""}">
+    <div class="n"><span>${esc(x.user)}</span>${isNewInc(x) ? '<span class="badge b-blue">new evidence</span>' : x.status === "open" ? S(x.risk_now.state) : '<span class="badge b-grey">closed</span>'}</div>
+    <div class="small" style="margin-top:6px">${esc(TRIG[x.trigger] || x.trigger)}</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${x.sources.map(s => `<span class="badge b-grey">${esc(s)}</span>`).join("")}</div>
+    <div class="small" style="margin-top:6px">Highest ${scorePill(x.peak_score)} · now ${scorePill(x.risk_now.score)} · ${x.n_evidence} evidence · last ${esc((x.last_evidence_at || "").slice(0, 16))}</div>
+    <div style="margin-top:6px">${ML((x.finding || {}).most_likely)}</div>
+    ${truthOn() && x.truth_days.length ? `<div style="margin-top:6px"><span class="badge b-truth">attack days inside: ${x.truth_days.length}</span></div>` : ""}</div>`;
+}
+
+async function incidentsPage(){
+  navOn("inc"); if(!OV) loadOverview().catch(() => {}); else renderSide(null);
+  const f = localStorage.getItem("incFilter") || "open";
+  const r = await api("/api/incidents" + (f === "all" ? "" : `?status=${f}`)), T = truthOn();
+  window._incF = v => { localStorage.setItem("incFilter", v); incidentsPage(); };
+  $("#app").innerHTML = `<div class="top"><h1>Incidents</h1><span class="crumb">opened by the risk engine, investigated by the Behavior Agent, closed by you</span></div>
+  <div class="card"><div style="display:flex;gap:8px;align-items:center;margin-bottom:10px">
+    ${[["open", "Open"], ["resolved", "Closed"], ["all", "All"]].map(([k, n]) => `<button class="btn ${f === k ? "b-on" : ""}" onclick="_incF('${k}')">${n}</button>`).join("")}
+    <span class="small mut" style="margin-left:8px">${r.incidents.length} shown · ${r.open} open</span></div>
+   ${r.incidents.length ? `<table><tr><th>Incident</th><th>Employee</th><th>State now</th><th class="n">Risk score now</th><th>Why it was opened</th><th>Sources</th><th class="n">Evidence</th><th>Last evidence</th><th>The AI thinks</th>${T ? "<th>Truth</th>" : ""}</tr>
+     ${r.incidents.map(x => `<tr class="click ${isNewInc(x) ? "selrow" : ""}" onclick="location.hash='#/incident/${encodeURIComponent(x.id)}'">
+       <td class="t">${esc(x.id)}<div>${x.status === "open" ? '<span class="badge b-crit">open</span>' : '<span class="badge b-grey">closed</span>'} ${isNewInc(x) ? '<span class="badge b-blue">new</span>' : ""}</div></td>
+       <td><b>${esc(x.user)}</b></td><td>${S(x.risk_now.state)}</td><td class="n">${scorePill(x.risk_now.score)}</td>
+       <td class="small"><b>${esc(x.trigger)}</b> · ${esc(TRIG[x.trigger] || "")}<div class="mut">${esc(x.reason || "")}</div></td>
+       <td class="small">${esc(x.sources.join(", "))}</td><td class="n">${x.n_evidence}</td><td class="t">${esc((x.last_evidence_at || "").slice(0, 16))}</td>
+       <td>${ML((x.finding || {}).most_likely)}</td>${T ? `<td>${x.truth_days.length ? `<span class="badge b-truth">${x.truth_days.length} attack days</span>` : '<span class="mut small">–</span>'}</td>` : ""}</tr>`).join("")}</table>`
+     : '<div class="empty">No incident here.</div>'}
+   <div class="small mut" style="margin-top:8px">An incident opens when: <b>A</b> ${TRIG.A} · <b>B</b> ${TRIG.B} · <b>C</b> ${TRIG.C}. It stays open, and new linked evidence is added to it, until you close it.</div></div>`;
+  stamp(); every(15000, () => { if(!modalOpen() && location.hash === "#/incidents") incidentsPage(); });
+}
+
+/* the AI sometimes joins its list into one text '..","..': show one line per item */
+const splitList = v => (v || []).flatMap(o => String(o).split('","').map(t => t.replace(/^"+|"+$/g, "").trim())).filter(Boolean);
+function findingHtml(x, iid){
+  if(!x) return `<div class="mut">Not investigated yet.</div>`;
+  if(x.status !== "explained") return `<div style="color:#a52424">The last investigation failed (${esc(x.error || "")}).</div>`;
+  return `<div style="margin-bottom:8px">Most likely: ${ML(x.most_likely)}</div>
+    <p style="margin:6px 0">${esc(x.summary)}</p>
+    <div class="grid2" style="margin-top:8px">
+      <div><h4 style="margin:4px 0">Observed (facts)</h4><ul class="small" style="margin:0 0 0 18px;padding:0">${splitList(x.observations).map(o => `<li>${esc(o)}</li>`).join("")}</ul></div>
+      <div><h4 style="margin:4px 0">Possible explanations (hypotheses)</h4><ul class="small" style="margin:0 0 0 18px;padding:0">${(x.hypotheses || []).map(h =>
+        `<li>${h.innocent ? '<span class="badge b-good">innocent</span>' : '<span class="badge b-crit">needs a look</span>'} ${esc(h.hypothesis)}</li>`).join("")}</ul>
+        <h4 style="margin:10px 0 4px">How the events are linked</h4><ul class="small" style="margin:0 0 0 18px;padding:0">${splitList(x.relationships).map(o => `<li>${esc(o)}</li>`).join("")}</ul></div></div>
+    <p class="small" style="margin:8px 0"><b>Compared with normal:</b> ${esc(x.compared_with_normal || "")}</p>
+    <div class="small"><b>What to check next:</b><ul style="margin:4px 0 6px 18px;padding:0">${splitList(x.next_steps).map(o => `<li>${esc(o)}</li>`).join("")}</ul></div>
+    <div class="small mut">A hypothesis from the AI (${esc(x.source || "")}), checked by code: it changes no risk and decides nothing. Written ${esc((x.written || "").replace("T", " "))}.</div>`;
+}
+
+async function incidentPage(iid){
+  navOn("inc"); if(!OV) loadOverview().catch(() => {}); else renderSide(null);
+  const x = await api("/api/incident/" + encodeURIComponent(iid)), T = truthOn(), tr = x.policy.trigger;
+  const seenW = (incSeen() || {})[iid] || "";
+  const cv = [...x.curve, {at: "now", long: x.risk_now.long, short: x.risk_now.short, score: x.risk_now.score}];
+  const peak = Math.max(0, ...x.timeline.map(t => t.score_after || 0));
+  window._ask = async () => { $("#inc-ai").innerHTML = '<span class="mut">The AI is investigating…</span>';
+    try { await api_post(`/api/incident/${encodeURIComponent(iid)}/investigate`); } catch(e){ $("#inc-ai").innerHTML = `<span style="color:#a52424">${esc(e.message)}</span>`; return; }
+    incidentPage(iid); };
+  window._close = async () => { const note = $("#inc-note").value.trim();
+    if(!confirm("Close this incident? Its evidence is kept; it will no longer count in the risk.")) return;
+    await api_post(`/api/incident/${encodeURIComponent(iid)}/resolve?note=${encodeURIComponent(note)}`); incidentPage(iid); };
+  $("#app").innerHTML = `
+  <div class="crumb"><a href="#/incidents">Incidents</a> › ${esc(iid)}</div>
+  <div class="top" style="margin-top:6px"><h1><a href="#/user/${encodeURIComponent(x.user)}">${esc(x.user)}</a></h1>
+    ${x.status === "open" ? '<span class="badge b-crit">open incident</span>' : '<span class="badge b-grey">closed</span>'} ${S(x.risk_now.state)}
+    <span class="crumb">${esc(iid)} · opened ${esc(x.opened_at)}</span></div>
+  <div class="tiles">
+    <div class="tile"><div class="l">Risk score now</div><div class="v" style="color:${scoreCol(x.risk_now.score)}">${x.risk_now.score}<span style="font-size:14px;color:var(--ink2)">/100</span></div><div class="d">alert at ${x.alert_at} · peak ${peak}</div></div>
+    <div class="tile"><div class="l">Clocks now</div><div class="v" style="font-size:17px">slow ${x.risk_now.long} · fast ${x.risk_now.short}</div><div class="d">halved every ${x.policy.clocks.long_half_life_days} days / ${x.policy.clocks.short_half_life_hours} h</div></div>
+    <div class="tile"><div class="l">Evidence</div><div class="v">${x.n_evidence}</div><div class="d">last ${esc((x.last_evidence_at || "").slice(0, 16))}</div></div>
+    <div class="tile"><div class="l">Sources</div><div class="v" style="font-size:17px">${esc(x.sources.join(", "))}</div><div class="d">${x.sources.length} of 6</div></div>
+  </div>
+  <div class="card"><h3>Why it was opened</h3><div><b>Condition ${esc(x.trigger)}</b> — ${esc(TRIG[x.trigger] || "")}: ${esc(x.reason || "")}</div>
+    ${x.status !== "open" ? `<div class="small" style="margin-top:6px">Closed ${esc((x.resolved_at || "").replace("T", " "))}: ${esc(x.resolution || "no note")}</div>` : ""}</div>
+  <div class="card"><h3>How the risk score built up</h3><div class="sub">The red events of ${esc(x.user)} around this incident, in time order (light red = part of this incident). Each one raises the score based on the ones before it; linked events count once, repeats count less, ordinary events add nothing. Click an event to see it in plain words.</div>
+    ${timelineHtml(x.timeline, x.status === "open" ? {score: x.risk_now.score, alert: true} : {score: x.risk_now.score}, x.alert_at, {mark: true, incident: true})}</div>
+  <div class="card"><h3>Risk score over time</h3><div class="sub">Every red event of ${esc(x.user)} moves the score (dots). It fades between them. The last point is now.</div>
+    ${lineChart({title: "risk score", xs: cv.map(c => c.at), xLab: s => s === "now" ? "now" : s.slice(5, 10), height: 230, yMax: 100,
+      series: [{name: "risk score", color: C.crit, values: cv.map(c => c.score ?? 0), area: true}],
+      refs: [{y: x.alert_at, label: `alert ${x.alert_at}`, color: C.crit}],
+      extraTip: i => cv[i].reason ? [{value: cv[i].reason.slice(0, 120)}] : []})}</div>
+  <div class="card" style="border-left:4px solid ${C.crit}"><div style="display:flex;align-items:center;gap:10px"><h3 style="margin:0">What the AI found</h3><span style="flex:1"></span>
+      <a class="btn" href="/api/incident/${encodeURIComponent(iid)}/excel" download title="Excel file: summary, suspicious period, what the AI found, red events, all events of the period">⬇ Excel</a>
+      <button class="btn" onclick="_ask()">Ask the AI ${x.findings.length ? "again" : "now"}</button></div>
+    <div id="inc-ai" style="margin-top:8px">${findingHtml(x.findings[0], iid)}</div>
+    ${x.findings.length > 1 ? `<details style="margin-top:8px"><summary>Earlier findings (${x.findings.length - 1})</summary>${x.findings.slice(1).map(f => `<div style="border-top:1px solid var(--line);margin-top:8px;padding-top:8px">${findingHtml(f, iid)}</div>`).join("")}</details>` : ""}</div>
+  ${x.status === "open" ? `<div class="card"><h3>Close the incident</h3><div class="sub">Only you can close it. The evidence stays; it stops counting in the risk. New suspicious activity will open a new incident.</div>
+    <textarea id="inc-note" rows="2" style="width:100%;border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit" placeholder="What did you find? (for example: checked with the employee, normal project work)"></textarea>
+    <button class="btn" style="margin-top:8px" onclick="_close()">Close the incident</button></div>` : ""}
+  ${x.other_incidents.length ? `<div class="card"><h3>Other incidents of ${esc(x.user)}</h3>${x.other_incidents.map(o => `<a href="#/incident/${encodeURIComponent(o.id)}">${esc(o.id)}</a> <span class="mut small">${esc(o.status)} · ${esc(o.trigger)}</span>`).join("<br>")}</div>` : ""}`;
+  bindCharts(); stamp(); markSeen(iid, x.updated_wall);
+  every(15000, () => { if(!modalOpen() && location.hash === "#/incident/" + encodeURIComponent(iid) && !document.activeElement.closest("textarea")) incidentPage(iid); });
+}
+const api_post = async u => { const r = await fetch(u, {method: "POST"}); if(!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || r.status); return r.json(); };
+
+/* =============================================================== router */
+async function route(){
+  hideTip(); if((location.hash || "#/") !== "#/") clearInterval(liveTimer);
+  const h = location.hash || "#/";
+  try{
+    if(h.startsWith("#/user/")){ const [u, t] = decodeURIComponent(h.slice(7)).split("/"); await userPage(u, t || "overview"); }
+    else if(h === "#/incidents") await incidentsPage();
+    else if(h.startsWith("#/incident/")) await incidentPage(decodeURIComponent(h.slice(11)));
+    else if(h === "#/employees") await employees();
+    else if(h === "#/system") await systemPage();
+    else if(h === "#/how") howPage();
+    else await home();
+  }catch(e){ $("#app").innerHTML = `<div class="card empty">Could not load: ${esc(e.message)}<br><span class="small">Has the Behavior Agent closed a day at least once?</span></div>`; console.error(e); }
+}
+window.addEventListener("hashchange", () => { closeM(); route(); });
+route();
+</script></body></html>

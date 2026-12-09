@@ -1,0 +1,4901 @@
+{
+ "design": {
+  "seeds": [
+   1
+  ],
+  "scenarios": [
+   "S1_leak",
+   "S5_cloud_upload"
+  ],
+  "timings": {
+   "early": 8,
+   "late": 42
+  },
+  "days": 80,
+  "profiles": [
+   "cert"
+  ],
+  "conditions": {
+   "B": "simulator + original model (original scale)",
+   "C": "simulator + original model (personal scale)",
+   "A": "LLM generator data + original model"
+  },
+  "label_conventions": "Evaluation metrics, identical for every condition.\n\nGround-truth conventions (both reported):\n  action   positives = role \"malicious\"; negatives = \"normal\"; \"attack_context\" tokens are left out (neither class)\n  cert     positives = \"malicious\" + \"attack_context\" (the CERT r6.2 answer-file convention); negatives = \"normal\"\nToken level: one row per scored model token (http token = one day/category/request type group).\nEvent level: http requests inherit the score of their token (other modules: token = event).\nVolume tokens (one per active day) are evaluated separately at day level, never pooled with event tokens.\nAny metric that cannot be computed (no positive or no negative) is None, with the counts that explain why."
+ },
+ "runtime_seconds": 14.2,
+ "groups": {
+  "S1_leak|cert|late": {
+   "B_original": {
+    "pooled": {
+     "runs": 1,
+     "action": {
+      "all_event_tokens": {
+       "n": 653,
+       "positives": 3,
+       "base_rate": 0.00459,
+       "alerts": 52,
+       "tp": 0,
+       "fp": 52,
+       "fn": 3,
+       "tn": 598,
+       "precision": 0.0,
+       "recall": 0.0,
+       "fpr": 0.08,
+       "roc_auc": 0.9149,
+       "pr_auc": 0.0336
+      },
+      "firm_alerts_only": {
+       "n": 653,
+       "positives": 3,
+       "base_rate": 0.00459,
+       "alerts": 45,
+       "tp": 0,
+       "fp": 45,
+       "fn": 3,
+       "tn": 605,
+       "precision": 0.0,
+       "recall": 0.0,
+       "fpr": 0.06923,
+       "roc_auc": 0.9149,
+       "pr_auc": 0.0336
+      },
+      "authentication": {
+       "n": 142,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 24,
+       "tp": 0,
+       "fp": 24,
+       "fn": 0,
+       "tn": 118,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.16901,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "device": {
+       "n": 14,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 1,
+       "tp": 0,
+       "fp": 1,
+       "fn": 0,
+       "tn": 13,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.07143,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "email": {
+       "n": 393,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 26,
+       "tp": 0,
+       "fp": 26,
+       "fn": 0,
+       "tn": 367,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.06616,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "file": {
+       "n": 25,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 0,
+       "tp": 0,
+       "fp": 0,
+       "fn": 0,
+       "tn": 25,
+       "precision": null,
+       "recall": null,
+       "fpr": 0.0,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "http": {
+       "n": 79,
+       "positives": 3,
+       "base_rate": 0.03797,
+       "alerts": 1,
+       "tp": 0,
+       "fp": 1,
+       "fn": 3,
+       "tn": 75,
+       "precision": 0.0,
+       "recall": 0.0,
+       "fpr": 0.01316,
+       "roc_auc": 0.9693,
+       "pr_auc": 0.4444
+      },
+      "all_event_level": {
+       "n": 1976,
+       "positives": 6,
+       "base_rate": 0.00304,
+       "alerts": 53,
+       "tp": 0,
+       "fp": 53,
+       "fn": 6,
+       "tn": 1917,
+       "precision": 0.0,
+       "recall": 0.0,
+       "fpr": 0.0269,
+       "roc_auc": 0.9569,
+       "pr_auc": 0.0451
+      },
+      "volume_day_level": {
+       "n": 53,
+       "positives": 3,
+       "base_rate": 0.0566,
+       "alerts": 11,
+       "tp": 3,
+       "fp": 8,
+       "fn": 0,
+       "tn": 42,
+       "precision": 0.2727,
+       "recall": 1.0,
+       "fpr": 0.16,
+       "roc_auc": 0.9467,
+       "pr_auc": 0.6111
+      }
+     },
+     "cert": {
+      "all_event_tokens": {
+       "n": 675,
+       "positives": 25,
+       "base_rate": 0.03704,
+       "alerts": 54,
+       "tp": 2,
+       "fp": 52,
+       "fn": 23,
+       "tn": 598,
+       "precision": 0.037,
+       "recall": 0.08,
+       "fpr": 0.08,
+       "roc_auc": 0.709,
+       "pr_auc": 0.0682
+      },
+      "firm_alerts_only": {
+       "n": 675,
+       "positives": 25,
+       "base_rate": 0.03704,
+       "alerts": 47,
+       "tp": 2,
+       "fp": 45,
+       "fn": 23,
+       "tn": 605,
+       "precision": 0.0426,
+       "recall": 0.08,
+       "fpr": 0.06923,
+       "roc_auc": 0.709,
+       "pr_auc": 0.0682
+      },
+      "authentication": {
+       "n": 148,
+       "positives": 6,
+       "base_rate": 0.04054,
+       "alerts": 26,
+       "tp": 2,
+       "fp": 24,
+       "fn": 4,
+       "tn": 118,
+       "precision": 0.0769,
+       "recall": 0.3333,
+       "fpr": 0.16901,
+       "roc_auc": 0.831,
+       "pr_auc": 0.1239
+      },
+      "device": {
+       "n": 20,
+       "positives": 6,
+       "base_rate": 0.3,
+       "alerts": 1,
+       "tp": 0,
+       "fp": 1,
+       "fn": 6,
+       "tn": 13,
+       "precision": 0.0,
+       "recall": 0.0,
+       "fpr": 0.07143,
+       "roc_auc": 0.8929,
+       "pr_auc": 0.6917
+      },
+      "email": {
+       "n": 393,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 26,
+       "tp": 0,
+       "fp": 26,
+       "fn": 0,
+       "tn": 367,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.06616,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "file": {
+       "n": 35,
+       "positives": 10,
+       "base_rate": 0.28571,
+       "alerts": 0,
+       "tp": 0,
+       "fp": 0,
+       "fn": 10,
+       "tn": 25,
+       "precision": null,
+       "recall": 0.0,
+       "fpr": 0.0,
+       "roc_auc": 0.82,
+       "pr_auc": 0.5321
+      },
+      "http": {
+       "n": 79,
+       "positives": 3,
+       "base_rate": 0.03797,
+       "alerts": 1,
+       "tp": 0,
+       "fp": 1,
+       "fn": 3,
+       "tn": 75,
+       "precision": 0.0,
+       "recall": 0.0,
+       "fpr": 0.01316,
+       "roc_auc": 0.9693,
+       "pr_auc": 0.4444
+      },
+      "all_event_level": {
+       "n": 1998,
+       "positives": 28,
+       "base_rate": 0.01401,
+       "alerts": 55,
+       "tp": 2,
+       "fp": 53,
+       "fn": 26,
+       "tn": 1917,
+       "precision": 0.0364,
+       "recall": 0.0714,
+       "fpr": 0.0269,
+       "roc_auc": 0.7617,
+       "pr_auc": 0.0482
+      },
+      "volume_day_level": {
+       "n": 56,
+       "positives": 6,
+       "base_rate": 0.10714,
+       "alerts": 12,
+       "tp": 4,
+       "fp": 8,
+       "fn": 2,
+       "tn": 42,
+       "precision": 0.3333,
+       "recall": 0.6667,
+       "fpr": 0.16,
+       "roc_auc": 0.7867,
+       "pr_auc": 0.4703
+      }
+     },
+     "distributions": {
+      "attack_context": {
+       "n": 22,
+       "surprise_q10_q50_q90_q99": [
+        1.919,
+        2.51,
+        3.863,
+        3.984
+       ],
+       "alert_rate": 0.0909
+      },
+      "malicious": {
+       "n": 3,
+       "surprise_q10_q50_q90_q99": [
+        3.72,
+        3.986,
+        4.281,
+        4.347
+       ],
+       "alert_rate": 0.0
+      },
+      "normal": {
+       "n": 650,
+       "surprise_q10_q50_q90_q99": [
+        0.787,
+        2.084,
+        3.651,
+        6.133
+       ],
+       "alert_rate": 0.08
+      }
+     },
+     "cold_start_vs_history": {
+      "history_lt_roll_days": {
+       "normal_tokens": 237,
+       "fpr": 0.10127,
+       "action": {
+        "n": 237,
+        "positives": 0,
+        "base_rate": 0.0,
+        "alerts": 24,
+        "tp": 0,
+        "fp": 24,
+        "fn": 0,
+        "tn": 213,
+        "precision": 0.0,
+        "recall": null,
+        "fpr": 0.10127,
+        "roc_auc": null,
+        "pr_auc": null
+       },
+       "cert": {
+        "n": 237,
+        "positives": 0,
+        "base_rate": 0.0,
+        "alerts": 24,
+        "tp": 0,
+        "fp": 24,
+        "fn": 0,
+        "tn": 213,
+        "precision": 0.0,
+        "recall": null,
+        "fpr": 0.10127,
+        "roc_auc": null,
+        "pr_auc": null
+       }
+      },
+      "history_ge_roll_days": {
+       "normal_tokens": 413,
+       "fpr": 0.0678,
+       "action": {
+        "n": 416,
+        "positives": 3,
+        "base_rate": 0.00721,
+        "alerts": 28,
+        "tp": 0,
+        "fp": 28,
+        "fn": 3,
+        "tn": 385,
+        "precision": 0.0,
+        "recall": 0.0,
+        "fpr": 0.0678,
+        "roc_auc": 0.9314,
+        "pr_auc": 0.0644
+       },
+       "cert": {
+        "n": 438,
+        "positives": 25,
+        "base_rate": 0.05708,
+        "alerts": 30,
+        "tp": 2,
+        "fp": 28,
+        "fn": 23,
+        "tn": 385,
+        "precision": 0.0667,
+        "recall": 0.08,
+        "fpr": 0.0678,
+        "roc_auc": 0.7417,
+        "pr_auc": 0.12
+       }
+      }
+     }
+    },
+    "per_run": {
+     "false_alerts_per_employee_day": {
+      "median": 0.9286,
+      "min": 0.9286,
+      "max": 0.9286,
+      "n": 1
+     },
+     "false_alerts_per_day_cold_start": {
+      "median": 1.2,
+      "min": 1.2,
+      "max": 1.2,
+      "n": 1
+     },
+     "false_alerts_per_day_after_history": {
+      "median": 0.7778,
+      "min": 0.7778,
+      "max": 0.7778,
+      "n": 1
+     },
+     "false_episodes_per_run": {
+      "median": 16.0,
+      "min": 16.0,
+      "max": 16.0,
+      "n": 1
+     },
+     "false_alerts_per_false_episode": {
+      "median": 3.31,
+      "min": 3.31,
+      "max": 3.31,
+      "n": 1
+     },
+     "provisional_alerts_per_run": {
+      "median": 7.0,
+      "min": 7.0,
+      "max": 7.0,
+      "n": 1
+     },
+     "alerts_per_run": {
+      "median": 54.0,
+      "min": 54.0,
+      "max": 54.0,
+      "n": 1
+     },
+     "attacks_detected_cert": "1/1",
+     "attacks_detected_action": "0/1",
+     "delay_hours_available_cert": {
+      "median": 96.82,
+      "min": 96.82,
+      "max": 96.82,
+      "n": 1
+     },
+     "delay_hours_available_action": null,
+     "per_run_roc_auc_cert": {
+      "median": 0.709,
+      "min": 0.709,
+      "max": 0.709,
+      "n": 1
+     },
+     "per_run_pr_auc_cert": {
+      "median": 0.0682,
+      "min": 0.0682,
+      "max": 0.0682,
+      "n": 1
+     }
+    }
+   },
+   "C_personal": {
+    "pooled": {
+     "runs": 1,
+     "action": {
+      "all_event_tokens": {
+       "n": 653,
+       "positives": 3,
+       "base_rate": 0.00459,
+       "alerts": 45,
+       "tp": 0,
+       "fp": 45,
+       "fn": 3,
+       "tn": 605,
+       "precision": 0.0,
+       "recall": 0.0,
+       "fpr": 0.06923,
+       "roc_auc": 0.9241,
+       "pr_auc": 0.0378
+      },
+      "firm_alerts_only": {
+       "n": 653,
+       "positives": 3,
+       "base_rate": 0.00459,
+       "alerts": 38,
+       "tp": 0,
+       "fp": 38,
+       "fn": 3,
+       "tn": 612,
+       "precision": 0.0,
+       "recall": 0.0,
+       "fpr": 0.05846,
+       "roc_auc": 0.9241,
+       "pr_auc": 0.0378
+      },
+      "authentication": {
+       "n": 142,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 24,
+       "tp": 0,
+       "fp": 24,
+       "fn": 0,
+       "tn": 118,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.16901,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "device": {
+       "n": 14,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 1,
+       "tp": 0,
+       "fp": 1,
+       "fn": 0,
+       "tn": 13,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.07143,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "email": {
+       "n": 393,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 19,
+       "tp": 0,
+       "fp": 19,
+       "fn": 0,
+       "tn": 374,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.04835,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "file": {
+       "n": 25,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 0,
+       "tp": 0,
+       "fp": 0,
+       "fn": 0,
+       "tn": 25,
+       "precision": null,
+       "recall": null,
+       "fpr": 0.0,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "http": {
+       "n": 79,
+       "positives": 3,
+       "base_rate": 0.03797,
+       "alerts": 1,
+       "tp": 0,
+       "fp": 1,
+       "fn": 3,
+       "tn": 75,
+       "precision": 0.0,
+       "recall": 0.0,
+       "fpr": 0.01316,
+       "roc_auc": 0.9737,
+       "pr_auc": 0.4778
+      },
+      "all_event_level": {
+       "n": 1976,
+       "positives": 6,
+       "base_rate": 0.00304,
+       "alerts": 46,
+       "tp": 0,
+       "fp": 46,
+       "fn": 6,
+       "tn": 1924,
+       "precision": 0.0,
+       "recall": 0.0,
+       "fpr": 0.02335,
+       "roc_auc": 0.9644,
+       "pr_auc": 0.0549
+      },
+      "volume_day_level": {
+       "n": 53,
+       "positives": 3,
+       "base_rate": 0.0566,
+       "alerts": 11,
+       "tp": 3,
+       "fp": 8,
+       "fn": 0,
+       "tn": 42,
+       "precision": 0.2727,
+       "recall": 1.0,
+       "fpr": 0.16,
+       "roc_auc": 0.9467,
+       "pr_auc": 0.6111
+      }
+     },
+     "cert": {
+      "all_event_tokens": {
+       "n": 675,
+       "positives": 25,
+       "base_rate": 0.03704,
+       "alerts": 48,
+       "tp": 3,
+       "fp": 45,
+       "fn": 22,
+       "tn": 605,
+       "precision": 0.0625,
+       "recall": 0.12,
+       "fpr": 0.06923,
+       "roc_auc": 0.7979,
+       "pr_auc": 0.0911
+      },
+      "firm_alerts_only": {
+       "n": 675,
+       "positives": 25,
+       "base_rate": 0.03704,
+       "alerts": 41,
+       "tp": 3,
+       "fp": 38,
+       "fn": 22,
+       "tn": 612,
+       "precision": 0.0732,
+       "recall": 0.12,
+       "fpr": 0.05846,
+       "roc_auc": 0.7979,
+       "pr_auc": 0.0911
+      },
+      "authentication": {
+       "n": 148,
+       "positives": 6,
+       "base_rate": 0.04054,
+       "alerts": 27,
+       "tp": 3,
+       "fp": 24,
+       "fn": 3,
+       "tn": 118,
+       "precision": 0.1111,
+       "recall": 0.5,
+       "fpr": 0.16901,
+       "roc_auc": 0.8357,
+       "pr_auc": 0.1255
+      },
+      "device": {
+       "n": 20,
+       "positives": 6,
+       "base_rate": 0.3,
+       "alerts": 1,
+       "tp": 0,
+       "fp": 1,
+       "fn": 6,
+       "tn": 13,
+       "precision": 0.0,
+       "recall": 0.0,
+       "fpr": 0.07143,
+       "roc_auc": 0.8929,
+       "pr_auc": 0.6917
+      },
+      "email": {
+       "n": 393,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 19,
+       "tp": 0,
+       "fp": 19,
+       "fn": 0,
+       "tn": 374,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.04835,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "file": {
+       "n": 35,
+       "positives": 10,
+       "base_rate": 0.28571,
+       "alerts": 0,
+       "tp": 0,
+       "fp": 0,
+       "fn": 10,
+       "tn": 25,
+       "precision": null,
+       "recall": 0.0,
+       "fpr": 0.0,
+       "roc_auc": 0.824,
+       "pr_auc": 0.5342
+      },
+      "http": {
+       "n": 79,
+       "positives": 3,
+       "base_rate": 0.03797,
+       "alerts": 1,
+       "tp": 0,
+       "fp": 1,
+       "fn": 3,
+       "tn": 75,
+       "precision": 0.0,
+       "recall": 0.0,
+       "fpr": 0.01316,
+       "roc_auc": 0.9737,
+       "pr_auc": 0.4778
+      },
+      "all_event_level": {
+       "n": 1998,
+       "positives": 28,
+       "base_rate": 0.01401,
+       "alerts": 49,
+       "tp": 3,
+       "fp": 46,
+       "fn": 25,
+       "tn": 1924,
+       "precision": 0.0612,
+       "recall": 0.1071,
+       "fpr": 0.02335,
+       "roc_auc": 0.8501,
+       "pr_auc": 0.0631
+      },
+      "volume_day_level": {
+       "n": 56,
+       "positives": 6,
+       "base_rate": 0.10714,
+       "alerts": 12,
+       "tp": 4,
+       "fp": 8,
+       "fn": 2,
+       "tn": 42,
+       "precision": 0.3333,
+       "recall": 0.6667,
+       "fpr": 0.16,
+       "roc_auc": 0.8033,
+       "pr_auc": 0.4753
+      }
+     },
+     "distributions": {
+      "attack_context": {
+       "n": 22,
+       "surprise_q10_q50_q90_q99": [
+        1.919,
+        2.51,
+        3.974,
+        4.141
+       ],
+       "alert_rate": 0.1364
+      },
+      "malicious": {
+       "n": 3,
+       "surprise_q10_q50_q90_q99": [
+        3.799,
+        4.04,
+        4.065,
+        4.071
+       ],
+       "alert_rate": 0.0
+      },
+      "normal": {
+       "n": 650,
+       "surprise_q10_q50_q90_q99": [
+        0.605,
+        1.574,
+        3.486,
+        6.174
+       ],
+       "alert_rate": 0.0692
+      }
+     },
+     "cold_start_vs_history": {
+      "history_lt_roll_days": {
+       "normal_tokens": 237,
+       "fpr": 0.10127,
+       "action": {
+        "n": 237,
+        "positives": 0,
+        "base_rate": 0.0,
+        "alerts": 24,
+        "tp": 0,
+        "fp": 24,
+        "fn": 0,
+        "tn": 213,
+        "precision": 0.0,
+        "recall": null,
+        "fpr": 0.10127,
+        "roc_auc": null,
+        "pr_auc": null
+       },
+       "cert": {
+        "n": 237,
+        "positives": 0,
+        "base_rate": 0.0,
+        "alerts": 24,
+        "tp": 0,
+        "fp": 24,
+        "fn": 0,
+        "tn": 213,
+        "precision": 0.0,
+        "recall": null,
+        "fpr": 0.10127,
+        "roc_auc": null,
+        "pr_auc": null
+       }
+      },
+      "history_ge_roll_days": {
+       "normal_tokens": 413,
+       "fpr": 0.05085,
+       "action": {
+        "n": 416,
+        "positives": 3,
+        "base_rate": 0.00721,
+        "alerts": 21,
+        "tp": 0,
+        "fp": 21,
+        "fn": 3,
+        "tn": 392,
+        "precision": 0.0,
+        "recall": 0.0,
+        "fpr": 0.05085,
+        "roc_auc": 0.9443,
+        "pr_auc": 0.0775
+       },
+       "cert": {
+        "n": 438,
+        "positives": 25,
+        "base_rate": 0.05708,
+        "alerts": 24,
+        "tp": 3,
+        "fp": 21,
+        "fn": 22,
+        "tn": 392,
+        "precision": 0.125,
+        "recall": 0.12,
+        "fpr": 0.05085,
+        "roc_auc": 0.8649,
+        "pr_auc": 0.1925
+       }
+      }
+     }
+    },
+    "per_run": {
+     "false_alerts_per_employee_day": {
+      "median": 0.8036,
+      "min": 0.8036,
+      "max": 0.8036,
+      "n": 1
+     },
+     "false_alerts_per_day_cold_start": {
+      "median": 1.2,
+      "min": 1.2,
+      "max": 1.2,
+      "n": 1
+     },
+     "false_alerts_per_day_after_history": {
+      "median": 0.5833,
+      "min": 0.5833,
+      "max": 0.5833,
+      "n": 1
+     },
+     "false_episodes_per_run": {
+      "median": 15.0,
+      "min": 15.0,
+      "max": 15.0,
+      "n": 1
+     },
+     "false_alerts_per_false_episode": {
+      "median": 3.13,
+      "min": 3.13,
+      "max": 3.13,
+      "n": 1
+     },
+     "provisional_alerts_per_run": {
+      "median": 7.0,
+      "min": 7.0,
+      "max": 7.0,
+      "n": 1
+     },
+     "alerts_per_run": {
+      "median": 48.0,
+      "min": 48.0,
+      "max": 48.0,
+      "n": 1
+     },
+     "attacks_detected_cert": "1/1",
+     "attacks_detected_action": "0/1",
+     "delay_hours_available_cert": {
+      "median": 24.82,
+      "min": 24.82,
+      "max": 24.82,
+      "n": 1
+     },
+     "delay_hours_available_action": null,
+     "per_run_roc_auc_cert": {
+      "median": 0.7979,
+      "min": 0.7979,
+      "max": 0.7979,
+      "n": 1
+     },
+     "per_run_pr_auc_cert": {
+      "median": 0.0911,
+      "min": 0.0911,
+      "max": 0.0911,
+      "n": 1
+     }
+    },
+    "baseline_absorption": {
+     "baseline_tokens": 99,
+     "attack_tokens_in_baseline": 0,
+     "malicious_tokens_in_baseline": 0,
+     "attack_tokens": 25,
+     "days": 56,
+     "days_in_baseline": 10,
+     "days_excluded_alert": 35,
+     "days_frozen_after_episode": 11,
+     "share_of_attack_tokens_absorbed": 0.0
+    }
+   }
+  },
+  "S5_cloud_upload|cert|late": {
+   "B_original": {
+    "pooled": {
+     "runs": 1,
+     "action": {
+      "all_event_tokens": {
+       "n": 665,
+       "positives": 1,
+       "base_rate": 0.0015,
+       "alerts": 55,
+       "tp": 1,
+       "fp": 54,
+       "fn": 0,
+       "tn": 610,
+       "precision": 0.0182,
+       "recall": 1.0,
+       "fpr": 0.08133,
+       "roc_auc": 0.9473,
+       "pr_auc": 0.0278
+      },
+      "firm_alerts_only": {
+       "n": 665,
+       "positives": 1,
+       "base_rate": 0.0015,
+       "alerts": 45,
+       "tp": 1,
+       "fp": 44,
+       "fn": 0,
+       "tn": 620,
+       "precision": 0.0222,
+       "recall": 1.0,
+       "fpr": 0.06627,
+       "roc_auc": 0.9473,
+       "pr_auc": 0.0278
+      },
+      "authentication": {
+       "n": 139,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 20,
+       "tp": 0,
+       "fp": 20,
+       "fn": 0,
+       "tn": 119,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.14388,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "device": {
+       "n": 14,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 1,
+       "tp": 0,
+       "fp": 1,
+       "fn": 0,
+       "tn": 13,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.07143,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "email": {
+       "n": 397,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 27,
+       "tp": 0,
+       "fp": 27,
+       "fn": 0,
+       "tn": 370,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.06801,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "file": {
+       "n": 31,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 1,
+       "tp": 0,
+       "fp": 1,
+       "fn": 0,
+       "tn": 30,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.03226,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "http": {
+       "n": 84,
+       "positives": 1,
+       "base_rate": 0.0119,
+       "alerts": 6,
+       "tp": 1,
+       "fp": 5,
+       "fn": 0,
+       "tn": 78,
+       "precision": 0.1667,
+       "recall": 1.0,
+       "fpr": 0.06024,
+       "roc_auc": 0.9518,
+       "pr_auc": 0.2
+      },
+      "all_event_level": {
+       "n": 1996,
+       "positives": 5,
+       "base_rate": 0.00251,
+       "alerts": 87,
+       "tp": 5,
+       "fp": 82,
+       "fn": 0,
+       "tn": 1909,
+       "precision": 0.0575,
+       "recall": 1.0,
+       "fpr": 0.04119,
+       "roc_auc": 0.9804,
+       "pr_auc": 0.1136
+      },
+      "volume_day_level": {
+       "n": 54,
+       "positives": 1,
+       "base_rate": 0.01852,
+       "alerts": 12,
+       "tp": 1,
+       "fp": 11,
+       "fn": 0,
+       "tn": 42,
+       "precision": 0.0833,
+       "recall": 1.0,
+       "fpr": 0.20755,
+       "roc_auc": 0.8302,
+       "pr_auc": 0.1
+      }
+     },
+     "cert": {
+      "all_event_tokens": {
+       "n": 665,
+       "positives": 1,
+       "base_rate": 0.0015,
+       "alerts": 55,
+       "tp": 1,
+       "fp": 54,
+       "fn": 0,
+       "tn": 610,
+       "precision": 0.0182,
+       "recall": 1.0,
+       "fpr": 0.08133,
+       "roc_auc": 0.9473,
+       "pr_auc": 0.0278
+      },
+      "firm_alerts_only": {
+       "n": 665,
+       "positives": 1,
+       "base_rate": 0.0015,
+       "alerts": 45,
+       "tp": 1,
+       "fp": 44,
+       "fn": 0,
+       "tn": 620,
+       "precision": 0.0222,
+       "recall": 1.0,
+       "fpr": 0.06627,
+       "roc_auc": 0.9473,
+       "pr_auc": 0.0278
+      },
+      "authentication": {
+       "n": 139,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 20,
+       "tp": 0,
+       "fp": 20,
+       "fn": 0,
+       "tn": 119,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.14388,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "device": {
+       "n": 14,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 1,
+       "tp": 0,
+       "fp": 1,
+       "fn": 0,
+       "tn": 13,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.07143,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "email": {
+       "n": 397,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 27,
+       "tp": 0,
+       "fp": 27,
+       "fn": 0,
+       "tn": 370,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.06801,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "file": {
+       "n": 31,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 1,
+       "tp": 0,
+       "fp": 1,
+       "fn": 0,
+       "tn": 30,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.03226,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "http": {
+       "n": 84,
+       "positives": 1,
+       "base_rate": 0.0119,
+       "alerts": 6,
+       "tp": 1,
+       "fp": 5,
+       "fn": 0,
+       "tn": 78,
+       "precision": 0.1667,
+       "recall": 1.0,
+       "fpr": 0.06024,
+       "roc_auc": 0.9518,
+       "pr_auc": 0.2
+      },
+      "all_event_level": {
+       "n": 1996,
+       "positives": 5,
+       "base_rate": 0.00251,
+       "alerts": 87,
+       "tp": 5,
+       "fp": 82,
+       "fn": 0,
+       "tn": 1909,
+       "precision": 0.0575,
+       "recall": 1.0,
+       "fpr": 0.04119,
+       "roc_auc": 0.9804,
+       "pr_auc": 0.1136
+      },
+      "volume_day_level": {
+       "n": 54,
+       "positives": 1,
+       "base_rate": 0.01852,
+       "alerts": 12,
+       "tp": 1,
+       "fp": 11,
+       "fn": 0,
+       "tn": 42,
+       "precision": 0.0833,
+       "recall": 1.0,
+       "fpr": 0.20755,
+       "roc_auc": 0.8302,
+       "pr_auc": 0.1
+      }
+     },
+     "distributions": {
+      "malicious": {
+       "n": 1,
+       "surprise_q10_q50_q90_q99": [
+        4.887,
+        4.887,
+        4.887,
+        4.887
+       ],
+       "alert_rate": 1.0
+      },
+      "normal": {
+       "n": 664,
+       "surprise_q10_q50_q90_q99": [
+        0.746,
+        1.89,
+        3.744,
+        6.28
+       ],
+       "alert_rate": 0.0813
+      }
+     },
+     "cold_start_vs_history": {
+      "history_lt_roll_days": {
+       "normal_tokens": 228,
+       "fpr": 0.13596,
+       "action": {
+        "n": 228,
+        "positives": 0,
+        "base_rate": 0.0,
+        "alerts": 31,
+        "tp": 0,
+        "fp": 31,
+        "fn": 0,
+        "tn": 197,
+        "precision": 0.0,
+        "recall": null,
+        "fpr": 0.13596,
+        "roc_auc": null,
+        "pr_auc": null
+       },
+       "cert": {
+        "n": 228,
+        "positives": 0,
+        "base_rate": 0.0,
+        "alerts": 31,
+        "tp": 0,
+        "fp": 31,
+        "fn": 0,
+        "tn": 197,
+        "precision": 0.0,
+        "recall": null,
+        "fpr": 0.13596,
+        "roc_auc": null,
+        "pr_auc": null
+       }
+      },
+      "history_ge_roll_days": {
+       "normal_tokens": 436,
+       "fpr": 0.05275,
+       "action": {
+        "n": 437,
+        "positives": 1,
+        "base_rate": 0.00229,
+        "alerts": 24,
+        "tp": 1,
+        "fp": 23,
+        "fn": 0,
+        "tn": 413,
+        "precision": 0.0417,
+        "recall": 1.0,
+        "fpr": 0.05275,
+        "roc_auc": 0.9656,
+        "pr_auc": 0.0625
+       },
+       "cert": {
+        "n": 437,
+        "positives": 1,
+        "base_rate": 0.00229,
+        "alerts": 24,
+        "tp": 1,
+        "fp": 23,
+        "fn": 0,
+        "tn": 413,
+        "precision": 0.0417,
+        "recall": 1.0,
+        "fpr": 0.05275,
+        "roc_auc": 0.9656,
+        "pr_auc": 0.0625
+       }
+      }
+     }
+    },
+    "per_run": {
+     "false_alerts_per_employee_day": {
+      "median": 1.0,
+      "min": 1.0,
+      "max": 1.0,
+      "n": 1
+     },
+     "false_alerts_per_day_cold_start": {
+      "median": 1.4762,
+      "min": 1.4762,
+      "max": 1.4762,
+      "n": 1
+     },
+     "false_alerts_per_day_after_history": {
+      "median": 0.697,
+      "min": 0.697,
+      "max": 0.697,
+      "n": 1
+     },
+     "false_episodes_per_run": {
+      "median": 19.0,
+      "min": 19.0,
+      "max": 19.0,
+      "n": 1
+     },
+     "false_alerts_per_false_episode": {
+      "median": 3.26,
+      "min": 3.26,
+      "max": 3.26,
+      "n": 1
+     },
+     "provisional_alerts_per_run": {
+      "median": 10.0,
+      "min": 10.0,
+      "max": 10.0,
+      "n": 1
+     },
+     "alerts_per_run": {
+      "median": 55.0,
+      "min": 55.0,
+      "max": 55.0,
+      "n": 1
+     },
+     "attacks_detected_cert": "1/1",
+     "attacks_detected_action": "1/1",
+     "delay_hours_available_cert": {
+      "median": 10.0,
+      "min": 10.0,
+      "max": 10.0,
+      "n": 1
+     },
+     "delay_hours_available_action": {
+      "median": 10.0,
+      "min": 10.0,
+      "max": 10.0,
+      "n": 1
+     },
+     "per_run_roc_auc_cert": {
+      "median": 0.9473,
+      "min": 0.9473,
+      "max": 0.9473,
+      "n": 1
+     },
+     "per_run_pr_auc_cert": {
+      "median": 0.0278,
+      "min": 0.0278,
+      "max": 0.0278,
+      "n": 1
+     }
+    }
+   },
+   "C_personal": {
+    "pooled": {
+     "runs": 1,
+     "action": {
+      "all_event_tokens": {
+       "n": 665,
+       "positives": 1,
+       "base_rate": 0.0015,
+       "alerts": 47,
+       "tp": 0,
+       "fp": 47,
+       "fn": 1,
+       "tn": 617,
+       "precision": 0.0,
+       "recall": 0.0,
+       "fpr": 0.07078,
+       "roc_auc": 0.9428,
+       "pr_auc": 0.0256
+      },
+      "firm_alerts_only": {
+       "n": 665,
+       "positives": 1,
+       "base_rate": 0.0015,
+       "alerts": 37,
+       "tp": 0,
+       "fp": 37,
+       "fn": 1,
+       "tn": 627,
+       "precision": 0.0,
+       "recall": 0.0,
+       "fpr": 0.05572,
+       "roc_auc": 0.9428,
+       "pr_auc": 0.0256
+      },
+      "authentication": {
+       "n": 139,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 20,
+       "tp": 0,
+       "fp": 20,
+       "fn": 0,
+       "tn": 119,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.14388,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "device": {
+       "n": 14,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 1,
+       "tp": 0,
+       "fp": 1,
+       "fn": 0,
+       "tn": 13,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.07143,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "email": {
+       "n": 397,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 20,
+       "tp": 0,
+       "fp": 20,
+       "fn": 0,
+       "tn": 377,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.05038,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "file": {
+       "n": 31,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 1,
+       "tp": 0,
+       "fp": 1,
+       "fn": 0,
+       "tn": 30,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.03226,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "http": {
+       "n": 84,
+       "positives": 1,
+       "base_rate": 0.0119,
+       "alerts": 5,
+       "tp": 0,
+       "fp": 5,
+       "fn": 1,
+       "tn": 78,
+       "precision": 0.0,
+       "recall": 0.0,
+       "fpr": 0.06024,
+       "roc_auc": 0.9398,
+       "pr_auc": 0.1667
+      },
+      "all_event_level": {
+       "n": 1996,
+       "positives": 5,
+       "base_rate": 0.00251,
+       "alerts": 75,
+       "tp": 0,
+       "fp": 75,
+       "fn": 5,
+       "tn": 1916,
+       "precision": 0.0,
+       "recall": 0.0,
+       "fpr": 0.03767,
+       "roc_auc": 0.9669,
+       "pr_auc": 0.0704
+      },
+      "volume_day_level": {
+       "n": 54,
+       "positives": 1,
+       "base_rate": 0.01852,
+       "alerts": 11,
+       "tp": 1,
+       "fp": 10,
+       "fn": 0,
+       "tn": 43,
+       "precision": 0.0909,
+       "recall": 1.0,
+       "fpr": 0.18868,
+       "roc_auc": 0.8302,
+       "pr_auc": 0.1
+      }
+     },
+     "cert": {
+      "all_event_tokens": {
+       "n": 665,
+       "positives": 1,
+       "base_rate": 0.0015,
+       "alerts": 47,
+       "tp": 0,
+       "fp": 47,
+       "fn": 1,
+       "tn": 617,
+       "precision": 0.0,
+       "recall": 0.0,
+       "fpr": 0.07078,
+       "roc_auc": 0.9428,
+       "pr_auc": 0.0256
+      },
+      "firm_alerts_only": {
+       "n": 665,
+       "positives": 1,
+       "base_rate": 0.0015,
+       "alerts": 37,
+       "tp": 0,
+       "fp": 37,
+       "fn": 1,
+       "tn": 627,
+       "precision": 0.0,
+       "recall": 0.0,
+       "fpr": 0.05572,
+       "roc_auc": 0.9428,
+       "pr_auc": 0.0256
+      },
+      "authentication": {
+       "n": 139,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 20,
+       "tp": 0,
+       "fp": 20,
+       "fn": 0,
+       "tn": 119,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.14388,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "device": {
+       "n": 14,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 1,
+       "tp": 0,
+       "fp": 1,
+       "fn": 0,
+       "tn": 13,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.07143,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "email": {
+       "n": 397,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 20,
+       "tp": 0,
+       "fp": 20,
+       "fn": 0,
+       "tn": 377,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.05038,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "file": {
+       "n": 31,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 1,
+       "tp": 0,
+       "fp": 1,
+       "fn": 0,
+       "tn": 30,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.03226,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "http": {
+       "n": 84,
+       "positives": 1,
+       "base_rate": 0.0119,
+       "alerts": 5,
+       "tp": 0,
+       "fp": 5,
+       "fn": 1,
+       "tn": 78,
+       "precision": 0.0,
+       "recall": 0.0,
+       "fpr": 0.06024,
+       "roc_auc": 0.9398,
+       "pr_auc": 0.1667
+      },
+      "all_event_level": {
+       "n": 1996,
+       "positives": 5,
+       "base_rate": 0.00251,
+       "alerts": 75,
+       "tp": 0,
+       "fp": 75,
+       "fn": 5,
+       "tn": 1916,
+       "precision": 0.0,
+       "recall": 0.0,
+       "fpr": 0.03767,
+       "roc_auc": 0.9669,
+       "pr_auc": 0.0704
+      },
+      "volume_day_level": {
+       "n": 54,
+       "positives": 1,
+       "base_rate": 0.01852,
+       "alerts": 11,
+       "tp": 1,
+       "fp": 10,
+       "fn": 0,
+       "tn": 43,
+       "precision": 0.0909,
+       "recall": 1.0,
+       "fpr": 0.18868,
+       "roc_auc": 0.8302,
+       "pr_auc": 0.1
+      }
+     },
+     "distributions": {
+      "malicious": {
+       "n": 1,
+       "surprise_q10_q50_q90_q99": [
+        4.481,
+        4.481,
+        4.481,
+        4.481
+       ],
+       "alert_rate": 0.0
+      },
+      "normal": {
+       "n": 664,
+       "surprise_q10_q50_q90_q99": [
+        0.598,
+        1.429,
+        3.62,
+        6.318
+       ],
+       "alert_rate": 0.0708
+      }
+     },
+     "cold_start_vs_history": {
+      "history_lt_roll_days": {
+       "normal_tokens": 228,
+       "fpr": 0.13158,
+       "action": {
+        "n": 228,
+        "positives": 0,
+        "base_rate": 0.0,
+        "alerts": 30,
+        "tp": 0,
+        "fp": 30,
+        "fn": 0,
+        "tn": 198,
+        "precision": 0.0,
+        "recall": null,
+        "fpr": 0.13158,
+        "roc_auc": null,
+        "pr_auc": null
+       },
+       "cert": {
+        "n": 228,
+        "positives": 0,
+        "base_rate": 0.0,
+        "alerts": 30,
+        "tp": 0,
+        "fp": 30,
+        "fn": 0,
+        "tn": 198,
+        "precision": 0.0,
+        "recall": null,
+        "fpr": 0.13158,
+        "roc_auc": null,
+        "pr_auc": null
+       }
+      },
+      "history_ge_roll_days": {
+       "normal_tokens": 436,
+       "fpr": 0.03899,
+       "action": {
+        "n": 437,
+        "positives": 1,
+        "base_rate": 0.00229,
+        "alerts": 17,
+        "tp": 0,
+        "fp": 17,
+        "fn": 1,
+        "tn": 419,
+        "precision": 0.0,
+        "recall": 0.0,
+        "fpr": 0.03899,
+        "roc_auc": 0.9679,
+        "pr_auc": 0.0667
+       },
+       "cert": {
+        "n": 437,
+        "positives": 1,
+        "base_rate": 0.00229,
+        "alerts": 17,
+        "tp": 0,
+        "fp": 17,
+        "fn": 1,
+        "tn": 419,
+        "precision": 0.0,
+        "recall": 0.0,
+        "fpr": 0.03899,
+        "roc_auc": 0.9679,
+        "pr_auc": 0.0667
+       }
+      }
+     }
+    },
+    "per_run": {
+     "false_alerts_per_employee_day": {
+      "median": 0.8704,
+      "min": 0.8704,
+      "max": 0.8704,
+      "n": 1
+     },
+     "false_alerts_per_day_cold_start": {
+      "median": 1.4286,
+      "min": 1.4286,
+      "max": 1.4286,
+      "n": 1
+     },
+     "false_alerts_per_day_after_history": {
+      "median": 0.5152,
+      "min": 0.5152,
+      "max": 0.5152,
+      "n": 1
+     },
+     "false_episodes_per_run": {
+      "median": 17.0,
+      "min": 17.0,
+      "max": 17.0,
+      "n": 1
+     },
+     "false_alerts_per_false_episode": {
+      "median": 3.18,
+      "min": 3.18,
+      "max": 3.18,
+      "n": 1
+     },
+     "provisional_alerts_per_run": {
+      "median": 10.0,
+      "min": 10.0,
+      "max": 10.0,
+      "n": 1
+     },
+     "alerts_per_run": {
+      "median": 47.0,
+      "min": 47.0,
+      "max": 47.0,
+      "n": 1
+     },
+     "attacks_detected_cert": "0/1",
+     "attacks_detected_action": "0/1",
+     "delay_hours_available_cert": null,
+     "delay_hours_available_action": null,
+     "per_run_roc_auc_cert": {
+      "median": 0.9428,
+      "min": 0.9428,
+      "max": 0.9428,
+      "n": 1
+     },
+     "per_run_pr_auc_cert": {
+      "median": 0.0256,
+      "min": 0.0256,
+      "max": 0.0256,
+      "n": 1
+     }
+    },
+    "baseline_absorption": {
+     "baseline_tokens": 70,
+     "attack_tokens_in_baseline": 0,
+     "malicious_tokens_in_baseline": 0,
+     "attack_tokens": 1,
+     "days": 54,
+     "days_in_baseline": 8,
+     "days_excluded_alert": 32,
+     "days_frozen_after_episode": 14,
+     "share_of_attack_tokens_absorbed": 0.0
+    }
+   }
+  },
+  "all_attacks|cert|any": {
+   "B_original": {
+    "pooled": {
+     "runs": 2,
+     "action": {
+      "all_event_tokens": {
+       "n": 1318,
+       "positives": 4,
+       "base_rate": 0.00303,
+       "alerts": 107,
+       "tp": 1,
+       "fp": 106,
+       "fn": 3,
+       "tn": 1208,
+       "precision": 0.0093,
+       "recall": 0.25,
+       "fpr": 0.08067,
+       "roc_auc": 0.9229,
+       "pr_auc": 0.0228
+      },
+      "firm_alerts_only": {
+       "n": 1318,
+       "positives": 4,
+       "base_rate": 0.00303,
+       "alerts": 90,
+       "tp": 1,
+       "fp": 89,
+       "fn": 3,
+       "tn": 1225,
+       "precision": 0.0111,
+       "recall": 0.25,
+       "fpr": 0.06773,
+       "roc_auc": 0.9229,
+       "pr_auc": 0.0228
+      },
+      "authentication": {
+       "n": 281,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 44,
+       "tp": 0,
+       "fp": 44,
+       "fn": 0,
+       "tn": 237,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.15658,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "device": {
+       "n": 28,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 2,
+       "tp": 0,
+       "fp": 2,
+       "fn": 0,
+       "tn": 26,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.07143,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "email": {
+       "n": 790,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 53,
+       "tp": 0,
+       "fp": 53,
+       "fn": 0,
+       "tn": 737,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.06709,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "file": {
+       "n": 56,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 1,
+       "tp": 0,
+       "fp": 1,
+       "fn": 0,
+       "tn": 55,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.01786,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "http": {
+       "n": 163,
+       "positives": 4,
+       "base_rate": 0.02454,
+       "alerts": 7,
+       "tp": 1,
+       "fp": 6,
+       "fn": 3,
+       "tn": 153,
+       "precision": 0.1429,
+       "recall": 0.25,
+       "fpr": 0.03774,
+       "roc_auc": 0.9544,
+       "pr_auc": 0.2423
+      },
+      "all_event_level": {
+       "n": 3972,
+       "positives": 11,
+       "base_rate": 0.00277,
+       "alerts": 140,
+       "tp": 5,
+       "fp": 135,
+       "fn": 6,
+       "tn": 3826,
+       "precision": 0.0357,
+       "recall": 0.4545,
+       "fpr": 0.03408,
+       "roc_auc": 0.9669,
+       "pr_auc": 0.0583
+      },
+      "volume_day_level": {
+       "n": 107,
+       "positives": 4,
+       "base_rate": 0.03738,
+       "alerts": 23,
+       "tp": 4,
+       "fp": 19,
+       "fn": 0,
+       "tn": 84,
+       "precision": 0.1739,
+       "recall": 1.0,
+       "fpr": 0.18447,
+       "roc_auc": 0.9126,
+       "pr_auc": 0.4132
+      }
+     },
+     "cert": {
+      "all_event_tokens": {
+       "n": 1340,
+       "positives": 26,
+       "base_rate": 0.0194,
+       "alerts": 109,
+       "tp": 3,
+       "fp": 106,
+       "fn": 23,
+       "tn": 1208,
+       "precision": 0.0275,
+       "recall": 0.1154,
+       "fpr": 0.08067,
+       "roc_auc": 0.7265,
+       "pr_auc": 0.0385
+      },
+      "firm_alerts_only": {
+       "n": 1340,
+       "positives": 26,
+       "base_rate": 0.0194,
+       "alerts": 92,
+       "tp": 3,
+       "fp": 89,
+       "fn": 23,
+       "tn": 1225,
+       "precision": 0.0326,
+       "recall": 0.1154,
+       "fpr": 0.06773,
+       "roc_auc": 0.7265,
+       "pr_auc": 0.0385
+      },
+      "authentication": {
+       "n": 287,
+       "positives": 6,
+       "base_rate": 0.02091,
+       "alerts": 46,
+       "tp": 2,
+       "fp": 44,
+       "fn": 4,
+       "tn": 237,
+       "precision": 0.0435,
+       "recall": 0.3333,
+       "fpr": 0.15658,
+       "roc_auc": 0.8387,
+       "pr_auc": 0.0699
+      },
+      "device": {
+       "n": 34,
+       "positives": 6,
+       "base_rate": 0.17647,
+       "alerts": 2,
+       "tp": 0,
+       "fp": 2,
+       "fn": 6,
+       "tn": 26,
+       "precision": 0.0,
+       "recall": 0.0,
+       "fpr": 0.07143,
+       "roc_auc": 0.875,
+       "pr_auc": 0.4744
+      },
+      "email": {
+       "n": 790,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 53,
+       "tp": 0,
+       "fp": 53,
+       "fn": 0,
+       "tn": 737,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.06709,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "file": {
+       "n": 66,
+       "positives": 10,
+       "base_rate": 0.15152,
+       "alerts": 1,
+       "tp": 0,
+       "fp": 1,
+       "fn": 10,
+       "tn": 55,
+       "precision": 0.0,
+       "recall": 0.0,
+       "fpr": 0.01786,
+       "roc_auc": 0.8607,
+       "pr_auc": 0.424
+      },
+      "http": {
+       "n": 163,
+       "positives": 4,
+       "base_rate": 0.02454,
+       "alerts": 7,
+       "tp": 1,
+       "fp": 6,
+       "fn": 3,
+       "tn": 153,
+       "precision": 0.1429,
+       "recall": 0.25,
+       "fpr": 0.03774,
+       "roc_auc": 0.9544,
+       "pr_auc": 0.2423
+      },
+      "all_event_level": {
+       "n": 3994,
+       "positives": 33,
+       "base_rate": 0.00826,
+       "alerts": 142,
+       "tp": 7,
+       "fp": 135,
+       "fn": 26,
+       "tn": 3826,
+       "precision": 0.0493,
+       "recall": 0.2121,
+       "fpr": 0.03408,
+       "roc_auc": 0.7889,
+       "pr_auc": 0.0412
+      },
+      "volume_day_level": {
+       "n": 110,
+       "positives": 7,
+       "base_rate": 0.06364,
+       "alerts": 24,
+       "tp": 5,
+       "fp": 19,
+       "fn": 2,
+       "tn": 84,
+       "precision": 0.2083,
+       "recall": 0.7143,
+       "fpr": 0.18447,
+       "roc_auc": 0.7822,
+       "pr_auc": 0.3198
+      }
+     },
+     "distributions": {
+      "attack_context": {
+       "n": 22,
+       "surprise_q10_q50_q90_q99": [
+        1.919,
+        2.51,
+        3.863,
+        3.984
+       ],
+       "alert_rate": 0.0909
+      },
+      "malicious": {
+       "n": 4,
+       "surprise_q10_q50_q90_q99": [
+        3.754,
+        4.17,
+        4.727,
+        4.871
+       ],
+       "alert_rate": 0.25
+      },
+      "normal": {
+       "n": 1314,
+       "surprise_q10_q50_q90_q99": [
+        0.757,
+        1.976,
+        3.71,
+        6.273
+       ],
+       "alert_rate": 0.0807
+      }
+     },
+     "cold_start_vs_history": {
+      "history_lt_roll_days": {
+       "normal_tokens": 465,
+       "fpr": 0.11828,
+       "action": {
+        "n": 465,
+        "positives": 0,
+        "base_rate": 0.0,
+        "alerts": 55,
+        "tp": 0,
+        "fp": 55,
+        "fn": 0,
+        "tn": 410,
+        "precision": 0.0,
+        "recall": null,
+        "fpr": 0.11828,
+        "roc_auc": null,
+        "pr_auc": null
+       },
+       "cert": {
+        "n": 465,
+        "positives": 0,
+        "base_rate": 0.0,
+        "alerts": 55,
+        "tp": 0,
+        "fp": 55,
+        "fn": 0,
+        "tn": 410,
+        "precision": 0.0,
+        "recall": null,
+        "fpr": 0.11828,
+        "roc_auc": null,
+        "pr_auc": null
+       }
+      },
+      "history_ge_roll_days": {
+       "normal_tokens": 849,
+       "fpr": 0.06007,
+       "action": {
+        "n": 853,
+        "positives": 4,
+        "base_rate": 0.00469,
+        "alerts": 52,
+        "tp": 1,
+        "fp": 51,
+        "fn": 3,
+        "tn": 798,
+        "precision": 0.0192,
+        "recall": 0.25,
+        "fpr": 0.06007,
+        "roc_auc": 0.9438,
+        "pr_auc": 0.0472
+       },
+       "cert": {
+        "n": 875,
+        "positives": 26,
+        "base_rate": 0.02971,
+        "alerts": 54,
+        "tp": 3,
+        "fp": 51,
+        "fn": 23,
+        "tn": 798,
+        "precision": 0.0556,
+        "recall": 0.1154,
+        "fpr": 0.06007,
+        "roc_auc": 0.7606,
+        "pr_auc": 0.0718
+       }
+      }
+     }
+    },
+    "per_run": {
+     "false_alerts_per_employee_day": {
+      "median": 0.9643,
+      "min": 0.9286,
+      "max": 1.0,
+      "n": 2
+     },
+     "false_alerts_per_day_cold_start": {
+      "median": 1.3381,
+      "min": 1.2,
+      "max": 1.4762,
+      "n": 2
+     },
+     "false_alerts_per_day_after_history": {
+      "median": 0.7374,
+      "min": 0.697,
+      "max": 0.7778,
+      "n": 2
+     },
+     "false_episodes_per_run": {
+      "median": 17.5,
+      "min": 16.0,
+      "max": 19.0,
+      "n": 2
+     },
+     "false_alerts_per_false_episode": {
+      "median": 3.285,
+      "min": 3.26,
+      "max": 3.31,
+      "n": 2
+     },
+     "provisional_alerts_per_run": {
+      "median": 8.5,
+      "min": 7.0,
+      "max": 10.0,
+      "n": 2
+     },
+     "alerts_per_run": {
+      "median": 54.5,
+      "min": 54.0,
+      "max": 55.0,
+      "n": 2
+     },
+     "attacks_detected_cert": "2/2",
+     "attacks_detected_action": "1/2",
+     "delay_hours_available_cert": {
+      "median": 53.41,
+      "min": 10.0,
+      "max": 96.82,
+      "n": 2
+     },
+     "delay_hours_available_action": {
+      "median": 10.0,
+      "min": 10.0,
+      "max": 10.0,
+      "n": 1
+     },
+     "per_run_roc_auc_cert": {
+      "median": 0.8281,
+      "min": 0.709,
+      "max": 0.9473,
+      "n": 2
+     },
+     "per_run_pr_auc_cert": {
+      "median": 0.048,
+      "min": 0.0278,
+      "max": 0.0682,
+      "n": 2
+     }
+    }
+   },
+   "C_personal": {
+    "pooled": {
+     "runs": 2,
+     "action": {
+      "all_event_tokens": {
+       "n": 1318,
+       "positives": 4,
+       "base_rate": 0.00303,
+       "alerts": 92,
+       "tp": 0,
+       "fp": 92,
+       "fn": 4,
+       "tn": 1222,
+       "precision": 0.0,
+       "recall": 0.0,
+       "fpr": 0.07002,
+       "roc_auc": 0.9279,
+       "pr_auc": 0.0244
+      },
+      "firm_alerts_only": {
+       "n": 1318,
+       "positives": 4,
+       "base_rate": 0.00303,
+       "alerts": 75,
+       "tp": 0,
+       "fp": 75,
+       "fn": 4,
+       "tn": 1239,
+       "precision": 0.0,
+       "recall": 0.0,
+       "fpr": 0.05708,
+       "roc_auc": 0.9279,
+       "pr_auc": 0.0244
+      },
+      "authentication": {
+       "n": 281,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 44,
+       "tp": 0,
+       "fp": 44,
+       "fn": 0,
+       "tn": 237,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.15658,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "device": {
+       "n": 28,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 2,
+       "tp": 0,
+       "fp": 2,
+       "fn": 0,
+       "tn": 26,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.07143,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "email": {
+       "n": 790,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 39,
+       "tp": 0,
+       "fp": 39,
+       "fn": 0,
+       "tn": 751,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.04937,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "file": {
+       "n": 56,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 1,
+       "tp": 0,
+       "fp": 1,
+       "fn": 0,
+       "tn": 55,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.01786,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "http": {
+       "n": 163,
+       "positives": 4,
+       "base_rate": 0.02454,
+       "alerts": 6,
+       "tp": 0,
+       "fp": 6,
+       "fn": 4,
+       "tn": 153,
+       "precision": 0.0,
+       "recall": 0.0,
+       "fpr": 0.03774,
+       "roc_auc": 0.9528,
+       "pr_auc": 0.2372
+      },
+      "all_event_level": {
+       "n": 3972,
+       "positives": 11,
+       "base_rate": 0.00277,
+       "alerts": 121,
+       "tp": 0,
+       "fp": 121,
+       "fn": 11,
+       "tn": 3840,
+       "precision": 0.0,
+       "recall": 0.0,
+       "fpr": 0.03055,
+       "roc_auc": 0.9656,
+       "pr_auc": 0.05
+      },
+      "volume_day_level": {
+       "n": 107,
+       "positives": 4,
+       "base_rate": 0.03738,
+       "alerts": 22,
+       "tp": 4,
+       "fp": 18,
+       "fn": 0,
+       "tn": 85,
+       "precision": 0.1818,
+       "recall": 1.0,
+       "fpr": 0.17476,
+       "roc_auc": 0.9175,
+       "pr_auc": 0.4182
+      }
+     },
+     "cert": {
+      "all_event_tokens": {
+       "n": 1340,
+       "positives": 26,
+       "base_rate": 0.0194,
+       "alerts": 95,
+       "tp": 3,
+       "fp": 92,
+       "fn": 23,
+       "tn": 1222,
+       "precision": 0.0316,
+       "recall": 0.1154,
+       "fpr": 0.07002,
+       "roc_auc": 0.8163,
+       "pr_auc": 0.0531
+      },
+      "firm_alerts_only": {
+       "n": 1340,
+       "positives": 26,
+       "base_rate": 0.0194,
+       "alerts": 78,
+       "tp": 3,
+       "fp": 75,
+       "fn": 23,
+       "tn": 1239,
+       "precision": 0.0385,
+       "recall": 0.1154,
+       "fpr": 0.05708,
+       "roc_auc": 0.8163,
+       "pr_auc": 0.0531
+      },
+      "authentication": {
+       "n": 287,
+       "positives": 6,
+       "base_rate": 0.02091,
+       "alerts": 47,
+       "tp": 3,
+       "fp": 44,
+       "fn": 3,
+       "tn": 237,
+       "precision": 0.0638,
+       "recall": 0.5,
+       "fpr": 0.15658,
+       "roc_auc": 0.8446,
+       "pr_auc": 0.0723
+      },
+      "device": {
+       "n": 34,
+       "positives": 6,
+       "base_rate": 0.17647,
+       "alerts": 2,
+       "tp": 0,
+       "fp": 2,
+       "fn": 6,
+       "tn": 26,
+       "precision": 0.0,
+       "recall": 0.0,
+       "fpr": 0.07143,
+       "roc_auc": 0.875,
+       "pr_auc": 0.4744
+      },
+      "email": {
+       "n": 790,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 39,
+       "tp": 0,
+       "fp": 39,
+       "fn": 0,
+       "tn": 751,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.04937,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "file": {
+       "n": 66,
+       "positives": 10,
+       "base_rate": 0.15152,
+       "alerts": 1,
+       "tp": 0,
+       "fp": 1,
+       "fn": 10,
+       "tn": 55,
+       "precision": 0.0,
+       "recall": 0.0,
+       "fpr": 0.01786,
+       "roc_auc": 0.8625,
+       "pr_auc": 0.4245
+      },
+      "http": {
+       "n": 163,
+       "positives": 4,
+       "base_rate": 0.02454,
+       "alerts": 6,
+       "tp": 0,
+       "fp": 6,
+       "fn": 4,
+       "tn": 153,
+       "precision": 0.0,
+       "recall": 0.0,
+       "fpr": 0.03774,
+       "roc_auc": 0.9528,
+       "pr_auc": 0.2372
+      },
+      "all_event_level": {
+       "n": 3994,
+       "positives": 33,
+       "base_rate": 0.00826,
+       "alerts": 124,
+       "tp": 3,
+       "fp": 121,
+       "fn": 30,
+       "tn": 3840,
+       "precision": 0.0242,
+       "recall": 0.0909,
+       "fpr": 0.03055,
+       "roc_auc": 0.8751,
+       "pr_auc": 0.0463
+      },
+      "volume_day_level": {
+       "n": 110,
+       "positives": 7,
+       "base_rate": 0.06364,
+       "alerts": 23,
+       "tp": 5,
+       "fp": 18,
+       "fn": 2,
+       "tn": 85,
+       "precision": 0.2174,
+       "recall": 0.7143,
+       "fpr": 0.17476,
+       "roc_auc": 0.8003,
+       "pr_auc": 0.3258
+      }
+     },
+     "distributions": {
+      "attack_context": {
+       "n": 22,
+       "surprise_q10_q50_q90_q99": [
+        1.919,
+        2.51,
+        3.974,
+        4.141
+       ],
+       "alert_rate": 0.1364
+      },
+      "malicious": {
+       "n": 4,
+       "surprise_q10_q50_q90_q99": [
+        3.829,
+        4.056,
+        4.358,
+        4.469
+       ],
+       "alert_rate": 0.0
+      },
+      "normal": {
+       "n": 1314,
+       "surprise_q10_q50_q90_q99": [
+        0.601,
+        1.506,
+        3.552,
+        6.287
+       ],
+       "alert_rate": 0.07
+      }
+     },
+     "cold_start_vs_history": {
+      "history_lt_roll_days": {
+       "normal_tokens": 465,
+       "fpr": 0.11613,
+       "action": {
+        "n": 465,
+        "positives": 0,
+        "base_rate": 0.0,
+        "alerts": 54,
+        "tp": 0,
+        "fp": 54,
+        "fn": 0,
+        "tn": 411,
+        "precision": 0.0,
+        "recall": null,
+        "fpr": 0.11613,
+        "roc_auc": null,
+        "pr_auc": null
+       },
+       "cert": {
+        "n": 465,
+        "positives": 0,
+        "base_rate": 0.0,
+        "alerts": 54,
+        "tp": 0,
+        "fp": 54,
+        "fn": 0,
+        "tn": 411,
+        "precision": 0.0,
+        "recall": null,
+        "fpr": 0.11613,
+        "roc_auc": null,
+        "pr_auc": null
+       }
+      },
+      "history_ge_roll_days": {
+       "normal_tokens": 849,
+       "fpr": 0.04476,
+       "action": {
+        "n": 853,
+        "positives": 4,
+        "base_rate": 0.00469,
+        "alerts": 38,
+        "tp": 0,
+        "fp": 38,
+        "fn": 4,
+        "tn": 811,
+        "precision": 0.0,
+        "recall": 0.0,
+        "fpr": 0.04476,
+        "roc_auc": 0.9541,
+        "pr_auc": 0.0573
+       },
+       "cert": {
+        "n": 875,
+        "positives": 26,
+        "base_rate": 0.02971,
+        "alerts": 41,
+        "tp": 3,
+        "fp": 38,
+        "fn": 23,
+        "tn": 811,
+        "precision": 0.0732,
+        "recall": 0.1154,
+        "fpr": 0.04476,
+        "roc_auc": 0.8792,
+        "pr_auc": 0.1226
+       }
+      }
+     }
+    },
+    "per_run": {
+     "false_alerts_per_employee_day": {
+      "median": 0.837,
+      "min": 0.8036,
+      "max": 0.8704,
+      "n": 2
+     },
+     "false_alerts_per_day_cold_start": {
+      "median": 1.3143,
+      "min": 1.2,
+      "max": 1.4286,
+      "n": 2
+     },
+     "false_alerts_per_day_after_history": {
+      "median": 0.5493,
+      "min": 0.5152,
+      "max": 0.5833,
+      "n": 2
+     },
+     "false_episodes_per_run": {
+      "median": 16.0,
+      "min": 15.0,
+      "max": 17.0,
+      "n": 2
+     },
+     "false_alerts_per_false_episode": {
+      "median": 3.155,
+      "min": 3.13,
+      "max": 3.18,
+      "n": 2
+     },
+     "provisional_alerts_per_run": {
+      "median": 8.5,
+      "min": 7.0,
+      "max": 10.0,
+      "n": 2
+     },
+     "alerts_per_run": {
+      "median": 47.5,
+      "min": 47.0,
+      "max": 48.0,
+      "n": 2
+     },
+     "attacks_detected_cert": "1/2",
+     "attacks_detected_action": "0/2",
+     "delay_hours_available_cert": {
+      "median": 24.82,
+      "min": 24.82,
+      "max": 24.82,
+      "n": 1
+     },
+     "delay_hours_available_action": null,
+     "per_run_roc_auc_cert": {
+      "median": 0.8703,
+      "min": 0.7979,
+      "max": 0.9428,
+      "n": 2
+     },
+     "per_run_pr_auc_cert": {
+      "median": 0.0583,
+      "min": 0.0256,
+      "max": 0.0911,
+      "n": 2
+     }
+    },
+    "baseline_absorption": {
+     "baseline_tokens": 169,
+     "attack_tokens_in_baseline": 0,
+     "malicious_tokens_in_baseline": 0,
+     "attack_tokens": 26,
+     "days": 110,
+     "days_in_baseline": 18,
+     "days_excluded_alert": 67,
+     "days_frozen_after_episode": 25,
+     "share_of_attack_tokens_absorbed": 0.0
+    }
+   }
+  },
+  "all_attacks|cert|late": {
+   "B_original": {
+    "pooled": {
+     "runs": 2,
+     "action": {
+      "all_event_tokens": {
+       "n": 1318,
+       "positives": 4,
+       "base_rate": 0.00303,
+       "alerts": 107,
+       "tp": 1,
+       "fp": 106,
+       "fn": 3,
+       "tn": 1208,
+       "precision": 0.0093,
+       "recall": 0.25,
+       "fpr": 0.08067,
+       "roc_auc": 0.9229,
+       "pr_auc": 0.0228
+      },
+      "firm_alerts_only": {
+       "n": 1318,
+       "positives": 4,
+       "base_rate": 0.00303,
+       "alerts": 90,
+       "tp": 1,
+       "fp": 89,
+       "fn": 3,
+       "tn": 1225,
+       "precision": 0.0111,
+       "recall": 0.25,
+       "fpr": 0.06773,
+       "roc_auc": 0.9229,
+       "pr_auc": 0.0228
+      },
+      "authentication": {
+       "n": 281,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 44,
+       "tp": 0,
+       "fp": 44,
+       "fn": 0,
+       "tn": 237,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.15658,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "device": {
+       "n": 28,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 2,
+       "tp": 0,
+       "fp": 2,
+       "fn": 0,
+       "tn": 26,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.07143,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "email": {
+       "n": 790,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 53,
+       "tp": 0,
+       "fp": 53,
+       "fn": 0,
+       "tn": 737,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.06709,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "file": {
+       "n": 56,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 1,
+       "tp": 0,
+       "fp": 1,
+       "fn": 0,
+       "tn": 55,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.01786,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "http": {
+       "n": 163,
+       "positives": 4,
+       "base_rate": 0.02454,
+       "alerts": 7,
+       "tp": 1,
+       "fp": 6,
+       "fn": 3,
+       "tn": 153,
+       "precision": 0.1429,
+       "recall": 0.25,
+       "fpr": 0.03774,
+       "roc_auc": 0.9544,
+       "pr_auc": 0.2423
+      },
+      "all_event_level": {
+       "n": 3972,
+       "positives": 11,
+       "base_rate": 0.00277,
+       "alerts": 140,
+       "tp": 5,
+       "fp": 135,
+       "fn": 6,
+       "tn": 3826,
+       "precision": 0.0357,
+       "recall": 0.4545,
+       "fpr": 0.03408,
+       "roc_auc": 0.9669,
+       "pr_auc": 0.0583
+      },
+      "volume_day_level": {
+       "n": 107,
+       "positives": 4,
+       "base_rate": 0.03738,
+       "alerts": 23,
+       "tp": 4,
+       "fp": 19,
+       "fn": 0,
+       "tn": 84,
+       "precision": 0.1739,
+       "recall": 1.0,
+       "fpr": 0.18447,
+       "roc_auc": 0.9126,
+       "pr_auc": 0.4132
+      }
+     },
+     "cert": {
+      "all_event_tokens": {
+       "n": 1340,
+       "positives": 26,
+       "base_rate": 0.0194,
+       "alerts": 109,
+       "tp": 3,
+       "fp": 106,
+       "fn": 23,
+       "tn": 1208,
+       "precision": 0.0275,
+       "recall": 0.1154,
+       "fpr": 0.08067,
+       "roc_auc": 0.7265,
+       "pr_auc": 0.0385
+      },
+      "firm_alerts_only": {
+       "n": 1340,
+       "positives": 26,
+       "base_rate": 0.0194,
+       "alerts": 92,
+       "tp": 3,
+       "fp": 89,
+       "fn": 23,
+       "tn": 1225,
+       "precision": 0.0326,
+       "recall": 0.1154,
+       "fpr": 0.06773,
+       "roc_auc": 0.7265,
+       "pr_auc": 0.0385
+      },
+      "authentication": {
+       "n": 287,
+       "positives": 6,
+       "base_rate": 0.02091,
+       "alerts": 46,
+       "tp": 2,
+       "fp": 44,
+       "fn": 4,
+       "tn": 237,
+       "precision": 0.0435,
+       "recall": 0.3333,
+       "fpr": 0.15658,
+       "roc_auc": 0.8387,
+       "pr_auc": 0.0699
+      },
+      "device": {
+       "n": 34,
+       "positives": 6,
+       "base_rate": 0.17647,
+       "alerts": 2,
+       "tp": 0,
+       "fp": 2,
+       "fn": 6,
+       "tn": 26,
+       "precision": 0.0,
+       "recall": 0.0,
+       "fpr": 0.07143,
+       "roc_auc": 0.875,
+       "pr_auc": 0.4744
+      },
+      "email": {
+       "n": 790,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 53,
+       "tp": 0,
+       "fp": 53,
+       "fn": 0,
+       "tn": 737,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.06709,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "file": {
+       "n": 66,
+       "positives": 10,
+       "base_rate": 0.15152,
+       "alerts": 1,
+       "tp": 0,
+       "fp": 1,
+       "fn": 10,
+       "tn": 55,
+       "precision": 0.0,
+       "recall": 0.0,
+       "fpr": 0.01786,
+       "roc_auc": 0.8607,
+       "pr_auc": 0.424
+      },
+      "http": {
+       "n": 163,
+       "positives": 4,
+       "base_rate": 0.02454,
+       "alerts": 7,
+       "tp": 1,
+       "fp": 6,
+       "fn": 3,
+       "tn": 153,
+       "precision": 0.1429,
+       "recall": 0.25,
+       "fpr": 0.03774,
+       "roc_auc": 0.9544,
+       "pr_auc": 0.2423
+      },
+      "all_event_level": {
+       "n": 3994,
+       "positives": 33,
+       "base_rate": 0.00826,
+       "alerts": 142,
+       "tp": 7,
+       "fp": 135,
+       "fn": 26,
+       "tn": 3826,
+       "precision": 0.0493,
+       "recall": 0.2121,
+       "fpr": 0.03408,
+       "roc_auc": 0.7889,
+       "pr_auc": 0.0412
+      },
+      "volume_day_level": {
+       "n": 110,
+       "positives": 7,
+       "base_rate": 0.06364,
+       "alerts": 24,
+       "tp": 5,
+       "fp": 19,
+       "fn": 2,
+       "tn": 84,
+       "precision": 0.2083,
+       "recall": 0.7143,
+       "fpr": 0.18447,
+       "roc_auc": 0.7822,
+       "pr_auc": 0.3198
+      }
+     },
+     "distributions": {
+      "attack_context": {
+       "n": 22,
+       "surprise_q10_q50_q90_q99": [
+        1.919,
+        2.51,
+        3.863,
+        3.984
+       ],
+       "alert_rate": 0.0909
+      },
+      "malicious": {
+       "n": 4,
+       "surprise_q10_q50_q90_q99": [
+        3.754,
+        4.17,
+        4.727,
+        4.871
+       ],
+       "alert_rate": 0.25
+      },
+      "normal": {
+       "n": 1314,
+       "surprise_q10_q50_q90_q99": [
+        0.757,
+        1.976,
+        3.71,
+        6.273
+       ],
+       "alert_rate": 0.0807
+      }
+     },
+     "cold_start_vs_history": {
+      "history_lt_roll_days": {
+       "normal_tokens": 465,
+       "fpr": 0.11828,
+       "action": {
+        "n": 465,
+        "positives": 0,
+        "base_rate": 0.0,
+        "alerts": 55,
+        "tp": 0,
+        "fp": 55,
+        "fn": 0,
+        "tn": 410,
+        "precision": 0.0,
+        "recall": null,
+        "fpr": 0.11828,
+        "roc_auc": null,
+        "pr_auc": null
+       },
+       "cert": {
+        "n": 465,
+        "positives": 0,
+        "base_rate": 0.0,
+        "alerts": 55,
+        "tp": 0,
+        "fp": 55,
+        "fn": 0,
+        "tn": 410,
+        "precision": 0.0,
+        "recall": null,
+        "fpr": 0.11828,
+        "roc_auc": null,
+        "pr_auc": null
+       }
+      },
+      "history_ge_roll_days": {
+       "normal_tokens": 849,
+       "fpr": 0.06007,
+       "action": {
+        "n": 853,
+        "positives": 4,
+        "base_rate": 0.00469,
+        "alerts": 52,
+        "tp": 1,
+        "fp": 51,
+        "fn": 3,
+        "tn": 798,
+        "precision": 0.0192,
+        "recall": 0.25,
+        "fpr": 0.06007,
+        "roc_auc": 0.9438,
+        "pr_auc": 0.0472
+       },
+       "cert": {
+        "n": 875,
+        "positives": 26,
+        "base_rate": 0.02971,
+        "alerts": 54,
+        "tp": 3,
+        "fp": 51,
+        "fn": 23,
+        "tn": 798,
+        "precision": 0.0556,
+        "recall": 0.1154,
+        "fpr": 0.06007,
+        "roc_auc": 0.7606,
+        "pr_auc": 0.0718
+       }
+      }
+     }
+    },
+    "per_run": {
+     "false_alerts_per_employee_day": {
+      "median": 0.9643,
+      "min": 0.9286,
+      "max": 1.0,
+      "n": 2
+     },
+     "false_alerts_per_day_cold_start": {
+      "median": 1.3381,
+      "min": 1.2,
+      "max": 1.4762,
+      "n": 2
+     },
+     "false_alerts_per_day_after_history": {
+      "median": 0.7374,
+      "min": 0.697,
+      "max": 0.7778,
+      "n": 2
+     },
+     "false_episodes_per_run": {
+      "median": 17.5,
+      "min": 16.0,
+      "max": 19.0,
+      "n": 2
+     },
+     "false_alerts_per_false_episode": {
+      "median": 3.285,
+      "min": 3.26,
+      "max": 3.31,
+      "n": 2
+     },
+     "provisional_alerts_per_run": {
+      "median": 8.5,
+      "min": 7.0,
+      "max": 10.0,
+      "n": 2
+     },
+     "alerts_per_run": {
+      "median": 54.5,
+      "min": 54.0,
+      "max": 55.0,
+      "n": 2
+     },
+     "attacks_detected_cert": "2/2",
+     "attacks_detected_action": "1/2",
+     "delay_hours_available_cert": {
+      "median": 53.41,
+      "min": 10.0,
+      "max": 96.82,
+      "n": 2
+     },
+     "delay_hours_available_action": {
+      "median": 10.0,
+      "min": 10.0,
+      "max": 10.0,
+      "n": 1
+     },
+     "per_run_roc_auc_cert": {
+      "median": 0.8281,
+      "min": 0.709,
+      "max": 0.9473,
+      "n": 2
+     },
+     "per_run_pr_auc_cert": {
+      "median": 0.048,
+      "min": 0.0278,
+      "max": 0.0682,
+      "n": 2
+     }
+    }
+   },
+   "C_personal": {
+    "pooled": {
+     "runs": 2,
+     "action": {
+      "all_event_tokens": {
+       "n": 1318,
+       "positives": 4,
+       "base_rate": 0.00303,
+       "alerts": 92,
+       "tp": 0,
+       "fp": 92,
+       "fn": 4,
+       "tn": 1222,
+       "precision": 0.0,
+       "recall": 0.0,
+       "fpr": 0.07002,
+       "roc_auc": 0.9279,
+       "pr_auc": 0.0244
+      },
+      "firm_alerts_only": {
+       "n": 1318,
+       "positives": 4,
+       "base_rate": 0.00303,
+       "alerts": 75,
+       "tp": 0,
+       "fp": 75,
+       "fn": 4,
+       "tn": 1239,
+       "precision": 0.0,
+       "recall": 0.0,
+       "fpr": 0.05708,
+       "roc_auc": 0.9279,
+       "pr_auc": 0.0244
+      },
+      "authentication": {
+       "n": 281,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 44,
+       "tp": 0,
+       "fp": 44,
+       "fn": 0,
+       "tn": 237,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.15658,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "device": {
+       "n": 28,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 2,
+       "tp": 0,
+       "fp": 2,
+       "fn": 0,
+       "tn": 26,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.07143,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "email": {
+       "n": 790,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 39,
+       "tp": 0,
+       "fp": 39,
+       "fn": 0,
+       "tn": 751,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.04937,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "file": {
+       "n": 56,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 1,
+       "tp": 0,
+       "fp": 1,
+       "fn": 0,
+       "tn": 55,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.01786,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "http": {
+       "n": 163,
+       "positives": 4,
+       "base_rate": 0.02454,
+       "alerts": 6,
+       "tp": 0,
+       "fp": 6,
+       "fn": 4,
+       "tn": 153,
+       "precision": 0.0,
+       "recall": 0.0,
+       "fpr": 0.03774,
+       "roc_auc": 0.9528,
+       "pr_auc": 0.2372
+      },
+      "all_event_level": {
+       "n": 3972,
+       "positives": 11,
+       "base_rate": 0.00277,
+       "alerts": 121,
+       "tp": 0,
+       "fp": 121,
+       "fn": 11,
+       "tn": 3840,
+       "precision": 0.0,
+       "recall": 0.0,
+       "fpr": 0.03055,
+       "roc_auc": 0.9656,
+       "pr_auc": 0.05
+      },
+      "volume_day_level": {
+       "n": 107,
+       "positives": 4,
+       "base_rate": 0.03738,
+       "alerts": 22,
+       "tp": 4,
+       "fp": 18,
+       "fn": 0,
+       "tn": 85,
+       "precision": 0.1818,
+       "recall": 1.0,
+       "fpr": 0.17476,
+       "roc_auc": 0.9175,
+       "pr_auc": 0.4182
+      }
+     },
+     "cert": {
+      "all_event_tokens": {
+       "n": 1340,
+       "positives": 26,
+       "base_rate": 0.0194,
+       "alerts": 95,
+       "tp": 3,
+       "fp": 92,
+       "fn": 23,
+       "tn": 1222,
+       "precision": 0.0316,
+       "recall": 0.1154,
+       "fpr": 0.07002,
+       "roc_auc": 0.8163,
+       "pr_auc": 0.0531
+      },
+      "firm_alerts_only": {
+       "n": 1340,
+       "positives": 26,
+       "base_rate": 0.0194,
+       "alerts": 78,
+       "tp": 3,
+       "fp": 75,
+       "fn": 23,
+       "tn": 1239,
+       "precision": 0.0385,
+       "recall": 0.1154,
+       "fpr": 0.05708,
+       "roc_auc": 0.8163,
+       "pr_auc": 0.0531
+      },
+      "authentication": {
+       "n": 287,
+       "positives": 6,
+       "base_rate": 0.02091,
+       "alerts": 47,
+       "tp": 3,
+       "fp": 44,
+       "fn": 3,
+       "tn": 237,
+       "precision": 0.0638,
+       "recall": 0.5,
+       "fpr": 0.15658,
+       "roc_auc": 0.8446,
+       "pr_auc": 0.0723
+      },
+      "device": {
+       "n": 34,
+       "positives": 6,
+       "base_rate": 0.17647,
+       "alerts": 2,
+       "tp": 0,
+       "fp": 2,
+       "fn": 6,
+       "tn": 26,
+       "precision": 0.0,
+       "recall": 0.0,
+       "fpr": 0.07143,
+       "roc_auc": 0.875,
+       "pr_auc": 0.4744
+      },
+      "email": {
+       "n": 790,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 39,
+       "tp": 0,
+       "fp": 39,
+       "fn": 0,
+       "tn": 751,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.04937,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "file": {
+       "n": 66,
+       "positives": 10,
+       "base_rate": 0.15152,
+       "alerts": 1,
+       "tp": 0,
+       "fp": 1,
+       "fn": 10,
+       "tn": 55,
+       "precision": 0.0,
+       "recall": 0.0,
+       "fpr": 0.01786,
+       "roc_auc": 0.8625,
+       "pr_auc": 0.4245
+      },
+      "http": {
+       "n": 163,
+       "positives": 4,
+       "base_rate": 0.02454,
+       "alerts": 6,
+       "tp": 0,
+       "fp": 6,
+       "fn": 4,
+       "tn": 153,
+       "precision": 0.0,
+       "recall": 0.0,
+       "fpr": 0.03774,
+       "roc_auc": 0.9528,
+       "pr_auc": 0.2372
+      },
+      "all_event_level": {
+       "n": 3994,
+       "positives": 33,
+       "base_rate": 0.00826,
+       "alerts": 124,
+       "tp": 3,
+       "fp": 121,
+       "fn": 30,
+       "tn": 3840,
+       "precision": 0.0242,
+       "recall": 0.0909,
+       "fpr": 0.03055,
+       "roc_auc": 0.8751,
+       "pr_auc": 0.0463
+      },
+      "volume_day_level": {
+       "n": 110,
+       "positives": 7,
+       "base_rate": 0.06364,
+       "alerts": 23,
+       "tp": 5,
+       "fp": 18,
+       "fn": 2,
+       "tn": 85,
+       "precision": 0.2174,
+       "recall": 0.7143,
+       "fpr": 0.17476,
+       "roc_auc": 0.8003,
+       "pr_auc": 0.3258
+      }
+     },
+     "distributions": {
+      "attack_context": {
+       "n": 22,
+       "surprise_q10_q50_q90_q99": [
+        1.919,
+        2.51,
+        3.974,
+        4.141
+       ],
+       "alert_rate": 0.1364
+      },
+      "malicious": {
+       "n": 4,
+       "surprise_q10_q50_q90_q99": [
+        3.829,
+        4.056,
+        4.358,
+        4.469
+       ],
+       "alert_rate": 0.0
+      },
+      "normal": {
+       "n": 1314,
+       "surprise_q10_q50_q90_q99": [
+        0.601,
+        1.506,
+        3.552,
+        6.287
+       ],
+       "alert_rate": 0.07
+      }
+     },
+     "cold_start_vs_history": {
+      "history_lt_roll_days": {
+       "normal_tokens": 465,
+       "fpr": 0.11613,
+       "action": {
+        "n": 465,
+        "positives": 0,
+        "base_rate": 0.0,
+        "alerts": 54,
+        "tp": 0,
+        "fp": 54,
+        "fn": 0,
+        "tn": 411,
+        "precision": 0.0,
+        "recall": null,
+        "fpr": 0.11613,
+        "roc_auc": null,
+        "pr_auc": null
+       },
+       "cert": {
+        "n": 465,
+        "positives": 0,
+        "base_rate": 0.0,
+        "alerts": 54,
+        "tp": 0,
+        "fp": 54,
+        "fn": 0,
+        "tn": 411,
+        "precision": 0.0,
+        "recall": null,
+        "fpr": 0.11613,
+        "roc_auc": null,
+        "pr_auc": null
+       }
+      },
+      "history_ge_roll_days": {
+       "normal_tokens": 849,
+       "fpr": 0.04476,
+       "action": {
+        "n": 853,
+        "positives": 4,
+        "base_rate": 0.00469,
+        "alerts": 38,
+        "tp": 0,
+        "fp": 38,
+        "fn": 4,
+        "tn": 811,
+        "precision": 0.0,
+        "recall": 0.0,
+        "fpr": 0.04476,
+        "roc_auc": 0.9541,
+        "pr_auc": 0.0573
+       },
+       "cert": {
+        "n": 875,
+        "positives": 26,
+        "base_rate": 0.02971,
+        "alerts": 41,
+        "tp": 3,
+        "fp": 38,
+        "fn": 23,
+        "tn": 811,
+        "precision": 0.0732,
+        "recall": 0.1154,
+        "fpr": 0.04476,
+        "roc_auc": 0.8792,
+        "pr_auc": 0.1226
+       }
+      }
+     }
+    },
+    "per_run": {
+     "false_alerts_per_employee_day": {
+      "median": 0.837,
+      "min": 0.8036,
+      "max": 0.8704,
+      "n": 2
+     },
+     "false_alerts_per_day_cold_start": {
+      "median": 1.3143,
+      "min": 1.2,
+      "max": 1.4286,
+      "n": 2
+     },
+     "false_alerts_per_day_after_history": {
+      "median": 0.5493,
+      "min": 0.5152,
+      "max": 0.5833,
+      "n": 2
+     },
+     "false_episodes_per_run": {
+      "median": 16.0,
+      "min": 15.0,
+      "max": 17.0,
+      "n": 2
+     },
+     "false_alerts_per_false_episode": {
+      "median": 3.155,
+      "min": 3.13,
+      "max": 3.18,
+      "n": 2
+     },
+     "provisional_alerts_per_run": {
+      "median": 8.5,
+      "min": 7.0,
+      "max": 10.0,
+      "n": 2
+     },
+     "alerts_per_run": {
+      "median": 47.5,
+      "min": 47.0,
+      "max": 48.0,
+      "n": 2
+     },
+     "attacks_detected_cert": "1/2",
+     "attacks_detected_action": "0/2",
+     "delay_hours_available_cert": {
+      "median": 24.82,
+      "min": 24.82,
+      "max": 24.82,
+      "n": 1
+     },
+     "delay_hours_available_action": null,
+     "per_run_roc_auc_cert": {
+      "median": 0.8703,
+      "min": 0.7979,
+      "max": 0.9428,
+      "n": 2
+     },
+     "per_run_pr_auc_cert": {
+      "median": 0.0583,
+      "min": 0.0256,
+      "max": 0.0911,
+      "n": 2
+     }
+    },
+    "baseline_absorption": {
+     "baseline_tokens": 169,
+     "attack_tokens_in_baseline": 0,
+     "malicious_tokens_in_baseline": 0,
+     "attack_tokens": 26,
+     "days": 110,
+     "days_in_baseline": 18,
+     "days_excluded_alert": 67,
+     "days_frozen_after_episode": 25,
+     "share_of_attack_tokens_absorbed": 0.0
+    }
+   }
+  },
+  "normal_only|cert|any": {
+   "B_original": {
+    "pooled": {
+     "runs": 1,
+     "action": {
+      "all_event_tokens": {
+       "n": 634,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 52,
+       "tp": 0,
+       "fp": 52,
+       "fn": 0,
+       "tn": 582,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.08202,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "firm_alerts_only": {
+       "n": 634,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 42,
+       "tp": 0,
+       "fp": 42,
+       "fn": 0,
+       "tn": 592,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.06625,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "authentication": {
+       "n": 136,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 16,
+       "tp": 0,
+       "fp": 16,
+       "fn": 0,
+       "tn": 120,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.11765,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "device": {
+       "n": 10,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 1,
+       "tp": 0,
+       "fp": 1,
+       "fn": 0,
+       "tn": 9,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.1,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "email": {
+       "n": 386,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 26,
+       "tp": 0,
+       "fp": 26,
+       "fn": 0,
+       "tn": 360,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.06736,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "file": {
+       "n": 23,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 1,
+       "tp": 0,
+       "fp": 1,
+       "fn": 0,
+       "tn": 22,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.04348,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "http": {
+       "n": 79,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 8,
+       "tp": 0,
+       "fp": 8,
+       "fn": 0,
+       "tn": 71,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.10127,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "all_event_level": {
+       "n": 1952,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 81,
+       "tp": 0,
+       "fp": 81,
+       "fn": 0,
+       "tn": 1871,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.0415,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "volume_day_level": {
+       "n": 53,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 10,
+       "tp": 0,
+       "fp": 10,
+       "fn": 0,
+       "tn": 43,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.18868,
+       "roc_auc": null,
+       "pr_auc": null
+      }
+     },
+     "cert": {
+      "all_event_tokens": {
+       "n": 634,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 52,
+       "tp": 0,
+       "fp": 52,
+       "fn": 0,
+       "tn": 582,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.08202,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "firm_alerts_only": {
+       "n": 634,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 42,
+       "tp": 0,
+       "fp": 42,
+       "fn": 0,
+       "tn": 592,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.06625,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "authentication": {
+       "n": 136,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 16,
+       "tp": 0,
+       "fp": 16,
+       "fn": 0,
+       "tn": 120,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.11765,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "device": {
+       "n": 10,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 1,
+       "tp": 0,
+       "fp": 1,
+       "fn": 0,
+       "tn": 9,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.1,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "email": {
+       "n": 386,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 26,
+       "tp": 0,
+       "fp": 26,
+       "fn": 0,
+       "tn": 360,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.06736,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "file": {
+       "n": 23,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 1,
+       "tp": 0,
+       "fp": 1,
+       "fn": 0,
+       "tn": 22,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.04348,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "http": {
+       "n": 79,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 8,
+       "tp": 0,
+       "fp": 8,
+       "fn": 0,
+       "tn": 71,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.10127,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "all_event_level": {
+       "n": 1952,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 81,
+       "tp": 0,
+       "fp": 81,
+       "fn": 0,
+       "tn": 1871,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.0415,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "volume_day_level": {
+       "n": 53,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 10,
+       "tp": 0,
+       "fp": 10,
+       "fn": 0,
+       "tn": 43,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.18868,
+       "roc_auc": null,
+       "pr_auc": null
+      }
+     },
+     "distributions": {
+      "normal": {
+       "n": 634,
+       "surprise_q10_q50_q90_q99": [
+        0.803,
+        1.869,
+        3.748,
+        6.284
+       ],
+       "alert_rate": 0.082
+      }
+     },
+     "cold_start_vs_history": {
+      "history_lt_roll_days": {
+       "normal_tokens": 228,
+       "fpr": 0.13596,
+       "action": {
+        "n": 228,
+        "positives": 0,
+        "base_rate": 0.0,
+        "alerts": 31,
+        "tp": 0,
+        "fp": 31,
+        "fn": 0,
+        "tn": 197,
+        "precision": 0.0,
+        "recall": null,
+        "fpr": 0.13596,
+        "roc_auc": null,
+        "pr_auc": null
+       },
+       "cert": {
+        "n": 228,
+        "positives": 0,
+        "base_rate": 0.0,
+        "alerts": 31,
+        "tp": 0,
+        "fp": 31,
+        "fn": 0,
+        "tn": 197,
+        "precision": 0.0,
+        "recall": null,
+        "fpr": 0.13596,
+        "roc_auc": null,
+        "pr_auc": null
+       }
+      },
+      "history_ge_roll_days": {
+       "normal_tokens": 406,
+       "fpr": 0.05172,
+       "action": {
+        "n": 406,
+        "positives": 0,
+        "base_rate": 0.0,
+        "alerts": 21,
+        "tp": 0,
+        "fp": 21,
+        "fn": 0,
+        "tn": 385,
+        "precision": 0.0,
+        "recall": null,
+        "fpr": 0.05172,
+        "roc_auc": null,
+        "pr_auc": null
+       },
+       "cert": {
+        "n": 406,
+        "positives": 0,
+        "base_rate": 0.0,
+        "alerts": 21,
+        "tp": 0,
+        "fp": 21,
+        "fn": 0,
+        "tn": 385,
+        "precision": 0.0,
+        "recall": null,
+        "fpr": 0.05172,
+        "roc_auc": null,
+        "pr_auc": null
+       }
+      }
+     }
+    },
+    "per_run": {
+     "false_alerts_per_employee_day": {
+      "median": 0.9811,
+      "min": 0.9811,
+      "max": 0.9811,
+      "n": 1
+     },
+     "false_alerts_per_day_cold_start": {
+      "median": 1.4762,
+      "min": 1.4762,
+      "max": 1.4762,
+      "n": 1
+     },
+     "false_alerts_per_day_after_history": {
+      "median": 0.6562,
+      "min": 0.6562,
+      "max": 0.6562,
+      "n": 1
+     },
+     "false_episodes_per_run": {
+      "median": 17.0,
+      "min": 17.0,
+      "max": 17.0,
+      "n": 1
+     },
+     "false_alerts_per_false_episode": {
+      "median": 3.65,
+      "min": 3.65,
+      "max": 3.65,
+      "n": 1
+     },
+     "provisional_alerts_per_run": {
+      "median": 10.0,
+      "min": 10.0,
+      "max": 10.0,
+      "n": 1
+     },
+     "alerts_per_run": {
+      "median": 52.0,
+      "min": 52.0,
+      "max": 52.0,
+      "n": 1
+     },
+     "attacks_detected_cert": null,
+     "attacks_detected_action": null,
+     "delay_hours_available_cert": null,
+     "delay_hours_available_action": null,
+     "per_run_roc_auc_cert": null,
+     "per_run_pr_auc_cert": null
+    }
+   },
+   "C_personal": {
+    "pooled": {
+     "runs": 1,
+     "action": {
+      "all_event_tokens": {
+       "n": 634,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 48,
+       "tp": 0,
+       "fp": 48,
+       "fn": 0,
+       "tn": 586,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.07571,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "firm_alerts_only": {
+       "n": 634,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 38,
+       "tp": 0,
+       "fp": 38,
+       "fn": 0,
+       "tn": 596,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.05994,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "authentication": {
+       "n": 136,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 16,
+       "tp": 0,
+       "fp": 16,
+       "fn": 0,
+       "tn": 120,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.11765,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "device": {
+       "n": 10,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 1,
+       "tp": 0,
+       "fp": 1,
+       "fn": 0,
+       "tn": 9,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.1,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "email": {
+       "n": 386,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 22,
+       "tp": 0,
+       "fp": 22,
+       "fn": 0,
+       "tn": 364,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.05699,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "file": {
+       "n": 23,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 1,
+       "tp": 0,
+       "fp": 1,
+       "fn": 0,
+       "tn": 22,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.04348,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "http": {
+       "n": 79,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 8,
+       "tp": 0,
+       "fp": 8,
+       "fn": 0,
+       "tn": 71,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.10127,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "all_event_level": {
+       "n": 1952,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 77,
+       "tp": 0,
+       "fp": 77,
+       "fn": 0,
+       "tn": 1875,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.03945,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "volume_day_level": {
+       "n": 53,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 9,
+       "tp": 0,
+       "fp": 9,
+       "fn": 0,
+       "tn": 44,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.16981,
+       "roc_auc": null,
+       "pr_auc": null
+      }
+     },
+     "cert": {
+      "all_event_tokens": {
+       "n": 634,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 48,
+       "tp": 0,
+       "fp": 48,
+       "fn": 0,
+       "tn": 586,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.07571,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "firm_alerts_only": {
+       "n": 634,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 38,
+       "tp": 0,
+       "fp": 38,
+       "fn": 0,
+       "tn": 596,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.05994,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "authentication": {
+       "n": 136,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 16,
+       "tp": 0,
+       "fp": 16,
+       "fn": 0,
+       "tn": 120,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.11765,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "device": {
+       "n": 10,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 1,
+       "tp": 0,
+       "fp": 1,
+       "fn": 0,
+       "tn": 9,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.1,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "email": {
+       "n": 386,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 22,
+       "tp": 0,
+       "fp": 22,
+       "fn": 0,
+       "tn": 364,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.05699,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "file": {
+       "n": 23,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 1,
+       "tp": 0,
+       "fp": 1,
+       "fn": 0,
+       "tn": 22,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.04348,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "http": {
+       "n": 79,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 8,
+       "tp": 0,
+       "fp": 8,
+       "fn": 0,
+       "tn": 71,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.10127,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "all_event_level": {
+       "n": 1952,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 77,
+       "tp": 0,
+       "fp": 77,
+       "fn": 0,
+       "tn": 1875,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.03945,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "volume_day_level": {
+       "n": 53,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 9,
+       "tp": 0,
+       "fp": 9,
+       "fn": 0,
+       "tn": 44,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.16981,
+       "roc_auc": null,
+       "pr_auc": null
+      }
+     },
+     "distributions": {
+      "normal": {
+       "n": 634,
+       "surprise_q10_q50_q90_q99": [
+        0.623,
+        1.438,
+        3.664,
+        6.284
+       ],
+       "alert_rate": 0.0757
+      }
+     },
+     "cold_start_vs_history": {
+      "history_lt_roll_days": {
+       "normal_tokens": 228,
+       "fpr": 0.13158,
+       "action": {
+        "n": 228,
+        "positives": 0,
+        "base_rate": 0.0,
+        "alerts": 30,
+        "tp": 0,
+        "fp": 30,
+        "fn": 0,
+        "tn": 198,
+        "precision": 0.0,
+        "recall": null,
+        "fpr": 0.13158,
+        "roc_auc": null,
+        "pr_auc": null
+       },
+       "cert": {
+        "n": 228,
+        "positives": 0,
+        "base_rate": 0.0,
+        "alerts": 30,
+        "tp": 0,
+        "fp": 30,
+        "fn": 0,
+        "tn": 198,
+        "precision": 0.0,
+        "recall": null,
+        "fpr": 0.13158,
+        "roc_auc": null,
+        "pr_auc": null
+       }
+      },
+      "history_ge_roll_days": {
+       "normal_tokens": 406,
+       "fpr": 0.04433,
+       "action": {
+        "n": 406,
+        "positives": 0,
+        "base_rate": 0.0,
+        "alerts": 18,
+        "tp": 0,
+        "fp": 18,
+        "fn": 0,
+        "tn": 388,
+        "precision": 0.0,
+        "recall": null,
+        "fpr": 0.04433,
+        "roc_auc": null,
+        "pr_auc": null
+       },
+       "cert": {
+        "n": 406,
+        "positives": 0,
+        "base_rate": 0.0,
+        "alerts": 18,
+        "tp": 0,
+        "fp": 18,
+        "fn": 0,
+        "tn": 388,
+        "precision": 0.0,
+        "recall": null,
+        "fpr": 0.04433,
+        "roc_auc": null,
+        "pr_auc": null
+       }
+      }
+     }
+    },
+    "per_run": {
+     "false_alerts_per_employee_day": {
+      "median": 0.9057,
+      "min": 0.9057,
+      "max": 0.9057,
+      "n": 1
+     },
+     "false_alerts_per_day_cold_start": {
+      "median": 1.4286,
+      "min": 1.4286,
+      "max": 1.4286,
+      "n": 1
+     },
+     "false_alerts_per_day_after_history": {
+      "median": 0.5625,
+      "min": 0.5625,
+      "max": 0.5625,
+      "n": 1
+     },
+     "false_episodes_per_run": {
+      "median": 16.0,
+      "min": 16.0,
+      "max": 16.0,
+      "n": 1
+     },
+     "false_alerts_per_false_episode": {
+      "median": 3.56,
+      "min": 3.56,
+      "max": 3.56,
+      "n": 1
+     },
+     "provisional_alerts_per_run": {
+      "median": 10.0,
+      "min": 10.0,
+      "max": 10.0,
+      "n": 1
+     },
+     "alerts_per_run": {
+      "median": 48.0,
+      "min": 48.0,
+      "max": 48.0,
+      "n": 1
+     },
+     "attacks_detected_cert": null,
+     "attacks_detected_action": null,
+     "delay_hours_available_cert": null,
+     "delay_hours_available_action": null,
+     "per_run_roc_auc_cert": null,
+     "per_run_pr_auc_cert": null
+    },
+    "baseline_absorption": {
+     "baseline_tokens": 103,
+     "attack_tokens_in_baseline": 0,
+     "malicious_tokens_in_baseline": 0,
+     "attack_tokens": 0,
+     "days": 53,
+     "days_in_baseline": 11,
+     "days_excluded_alert": 28,
+     "days_frozen_after_episode": 14,
+     "share_of_attack_tokens_absorbed": null
+    }
+   }
+  },
+  "llm_scenarios|llm|n/a": {
+   "A_original": {
+    "pooled": {
+     "runs": 1,
+     "action": {
+      "all_event_tokens": {
+       "n": 241,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 68,
+       "tp": 0,
+       "fp": 68,
+       "fn": 0,
+       "tn": 173,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.28216,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "firm_alerts_only": {
+       "n": 241,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 43,
+       "tp": 0,
+       "fp": 43,
+       "fn": 0,
+       "tn": 198,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.17842,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "authentication": {
+       "n": 66,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 64,
+       "tp": 0,
+       "fp": 64,
+       "fn": 0,
+       "tn": 2,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.9697,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "device": {
+       "n": 2,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 1,
+       "tp": 0,
+       "fp": 1,
+       "fn": 0,
+       "tn": 1,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.5,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "email": {
+       "n": 59,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 1,
+       "tp": 0,
+       "fp": 1,
+       "fn": 0,
+       "tn": 58,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.01695,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "file": {
+       "n": 112,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 2,
+       "tp": 0,
+       "fp": 2,
+       "fn": 0,
+       "tn": 110,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.01786,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "http": {
+       "n": 2,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 0,
+       "tp": 0,
+       "fp": 0,
+       "fn": 0,
+       "tn": 2,
+       "precision": null,
+       "recall": null,
+       "fpr": 0.0,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "all_event_level": {
+       "n": 301,
+       "positives": 0,
+       "base_rate": 0.0,
+       "alerts": 102,
+       "tp": 0,
+       "fp": 102,
+       "fn": 0,
+       "tn": 199,
+       "precision": 0.0,
+       "recall": null,
+       "fpr": 0.33887,
+       "roc_auc": null,
+       "pr_auc": null
+      },
+      "volume_day_level": {
+       "n": 0,
+       "positives": 0,
+       "base_rate": null,
+       "alerts": 0,
+       "tp": 0,
+       "fp": 0,
+       "fn": 0,
+       "tn": 0,
+       "precision": null,
+       "recall": null,
+       "fpr": null,
+       "roc_auc": null,
+       "pr_auc": null
+      }
+     },
+     "cert": {
+      "all_event_tokens": {
+       "n": 665,
+       "positives": 424,
+       "base_rate": 0.63759,
+       "alerts": 159,
+       "tp": 91,
+       "fp": 68,
+       "fn": 333,
+       "tn": 173,
+       "precision": 0.5723,
+       "recall": 0.2146,
+       "fpr": 0.28216,
+       "roc_auc": 0.4355,
+       "pr_auc": 0.5835
+      },
+      "firm_alerts_only": {
+       "n": 665,
+       "positives": 424,
+       "base_rate": 0.63759,
+       "alerts": 93,
+       "tp": 50,
+       "fp": 43,
+       "fn": 374,
+       "tn": 198,
+       "precision": 0.5376,
+       "recall": 0.1179,
+       "fpr": 0.17842,
+       "roc_auc": 0.4355,
+       "pr_auc": 0.5835
+      },
+      "authentication": {
+       "n": 150,
+       "positives": 84,
+       "base_rate": 0.56,
+       "alerts": 134,
+       "tp": 70,
+       "fp": 64,
+       "fn": 14,
+       "tn": 2,
+       "precision": 0.5224,
+       "recall": 0.8333,
+       "fpr": 0.9697,
+       "roc_auc": 0.458,
+       "pr_auc": 0.531
+      },
+      "device": {
+       "n": 42,
+       "positives": 40,
+       "base_rate": 0.95238,
+       "alerts": 20,
+       "tp": 19,
+       "fp": 1,
+       "fn": 21,
+       "tn": 1,
+       "precision": 0.95,
+       "recall": 0.475,
+       "fpr": 0.5,
+       "roc_auc": 0.55,
+       "pr_auc": 0.9561
+      },
+      "email": {
+       "n": 118,
+       "positives": 59,
+       "base_rate": 0.5,
+       "alerts": 2,
+       "tp": 1,
+       "fp": 1,
+       "fn": 58,
+       "tn": 58,
+       "precision": 0.5,
+       "recall": 0.0169,
+       "fpr": 0.01695,
+       "roc_auc": 0.5711,
+       "pr_auc": 0.546
+      },
+      "file": {
+       "n": 348,
+       "positives": 236,
+       "base_rate": 0.67816,
+       "alerts": 2,
+       "tp": 0,
+       "fp": 2,
+       "fn": 236,
+       "tn": 110,
+       "precision": 0.0,
+       "recall": 0.0,
+       "fpr": 0.01786,
+       "roc_auc": 0.3333,
+       "pr_auc": 0.5639
+      },
+      "http": {
+       "n": 7,
+       "positives": 5,
+       "base_rate": 0.71429,
+       "alerts": 1,
+       "tp": 1,
+       "fp": 0,
+       "fn": 4,
+       "tn": 2,
+       "precision": 1.0,
+       "recall": 0.2,
+       "fpr": 0.0,
+       "roc_auc": 0.7,
+       "pr_auc": 0.8767
+      },
+      "all_event_level": {
+       "n": 749,
+       "positives": 448,
+       "base_rate": 0.59813,
+       "alerts": 197,
+       "tp": 95,
+       "fp": 102,
+       "fn": 353,
+       "tn": 199,
+       "precision": 0.4822,
+       "recall": 0.2121,
+       "fpr": 0.33887,
+       "roc_auc": 0.4146,
+       "pr_auc": 0.5334
+      },
+      "volume_day_level": {
+       "n": 2,
+       "positives": 2,
+       "base_rate": 1.0,
+       "alerts": 2,
+       "tp": 2,
+       "fp": 0,
+       "fn": 0,
+       "tn": 0,
+       "precision": 1.0,
+       "recall": 1.0,
+       "fpr": null,
+       "roc_auc": null,
+       "pr_auc": null
+      }
+     },
+     "distributions": {
+      "attack_context": {
+       "n": 424,
+       "surprise_q10_q50_q90_q99": [
+        2.925,
+        4.101,
+        5.884,
+        7.326
+       ],
+       "alert_rate": 0.2146
+      },
+      "normal": {
+       "n": 241,
+       "surprise_q10_q50_q90_q99": [
+        2.695,
+        4.288,
+        6.835,
+        7.382
+       ],
+       "alert_rate": 0.2822
+      }
+     },
+     "cold_start_vs_history": {
+      "history_lt_roll_days": {
+       "normal_tokens": 241,
+       "fpr": 0.28216,
+       "action": {
+        "n": 241,
+        "positives": 0,
+        "base_rate": 0.0,
+        "alerts": 68,
+        "tp": 0,
+        "fp": 68,
+        "fn": 0,
+        "tn": 173,
+        "precision": 0.0,
+        "recall": null,
+        "fpr": 0.28216,
+        "roc_auc": null,
+        "pr_auc": null
+       },
+       "cert": {
+        "n": 665,
+        "positives": 424,
+        "base_rate": 0.63759,
+        "alerts": 159,
+        "tp": 91,
+        "fp": 68,
+        "fn": 333,
+        "tn": 173,
+        "precision": 0.5723,
+        "recall": 0.2146,
+        "fpr": 0.28216,
+        "roc_auc": 0.4355,
+        "pr_auc": 0.5835
+       }
+      },
+      "history_ge_roll_days": {
+       "normal_tokens": 0,
+       "fpr": null,
+       "action": {
+        "n": 0,
+        "positives": 0,
+        "base_rate": null,
+        "alerts": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 0,
+        "precision": null,
+        "recall": null,
+        "fpr": null,
+        "roc_auc": null,
+        "pr_auc": null
+       },
+       "cert": {
+        "n": 0,
+        "positives": 0,
+        "base_rate": null,
+        "alerts": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 0,
+        "precision": null,
+        "recall": null,
+        "fpr": null,
+        "roc_auc": null,
+        "pr_auc": null
+       }
+      }
+     }
+    },
+    "per_run": {
+     "false_alerts_per_employee_day": {
+      "median": 34.0,
+      "min": 34.0,
+      "max": 34.0,
+      "n": 1
+     },
+     "false_alerts_per_day_cold_start": {
+      "median": 34.0,
+      "min": 34.0,
+      "max": 34.0,
+      "n": 1
+     },
+     "false_alerts_per_day_after_history": null,
+     "false_episodes_per_run": {
+      "median": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "n": 1
+     },
+     "false_alerts_per_false_episode": null,
+     "provisional_alerts_per_run": {
+      "median": 66.0,
+      "min": 66.0,
+      "max": 66.0,
+      "n": 1
+     },
+     "alerts_per_run": {
+      "median": 159.0,
+      "min": 159.0,
+      "max": 159.0,
+      "n": 1
+     },
+     "attacks_detected_cert": "1/1",
+     "attacks_detected_action": null,
+     "delay_hours_available_cert": {
+      "median": 8.02,
+      "min": 8.02,
+      "max": 8.02,
+      "n": 1
+     },
+     "delay_hours_available_action": null,
+     "per_run_roc_auc_cert": {
+      "median": 0.4355,
+      "min": 0.4355,
+      "max": 0.4355,
+      "n": 1
+     },
+     "per_run_pr_auc_cert": {
+      "median": 0.5835,
+      "min": 0.5835,
+      "max": 0.5835,
+      "n": 1
+     }
+    }
+   }
+  }
+ }
+}

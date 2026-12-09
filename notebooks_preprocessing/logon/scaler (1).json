@@ -1,0 +1,32 @@
+{
+  "n_logon": {
+    "mean": 1.3999253511428833,
+    "std": 0.7341595888137817,
+    "method": "z-score",
+    "fit_period": "<= 2010-07-31"
+  },
+  "n_logoff": {
+    "mean": 1.1350269317626953,
+    "std": 0.5708182454109192,
+    "method": "z-score",
+    "fit_period": "<= 2010-07-31"
+  },
+  "n_events": {
+    "mean": 2.534952402114868,
+    "std": 1.236032247543335,
+    "method": "z-score",
+    "fit_period": "<= 2010-07-31"
+  },
+  "n_distinct_pcs": {
+    "mean": 1.1235883235931396,
+    "std": 0.559643030166626,
+    "method": "z-score",
+    "fit_period": "<= 2010-07-31"
+  },
+  "logon_logoff_diff": {
+    "mean": 0.264898419380188,
+    "std": 0.4493009150028229,
+    "method": "z-score",
+    "fit_period": "<= 2010-07-31"
+  }
+}

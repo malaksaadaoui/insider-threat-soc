@@ -1,0 +1,22 @@
+# secrets: never push
+.env
+config.json
+
+# collected activity, databases, scores (private, and large)
+data/
+reports/unified/
+reports/real/
+reports/synthetic/
+
+# notebook outputs over GitHub's 100 MB limit (the model folder itself is pushed)
+output fusion lekhra/fusion_day_embeddings (1).npz
+output fusion lekhra/fusion_event_scores (1).parquet
+output fusion lekhra/fusion_day_scores (2).parquet
+
+# caches and editor files
+__pycache__/
+*.pyc
+.pytest_cache/
+.vscode/
+*.db-wal
+*.db-shm

@@ -1,0 +1,25 @@
+# server + export (any OS)
+pydantic>=2.5
+fastapi>=0.110
+uvicorn>=0.27
+httpx>=0.27
+pandas>=2.0
+tzdata            # time zones on Windows
+# agent (Windows VM only)
+pywin32; sys_platform == "win32"
+wmi; sys_platform == "win32"
+watchdog>=3.0     # real-time file system monitoring
+# agentic agent (optional, for LLM-powered scenario generation)
+groq>=0.4.0       # Groq API (requires GROQ_API_KEY env var)
+# Note: Ollama requires local installation (ollama.ai), no PyPI package
+# tests
+pytest
+# CYBERIA pipeline (preprocessing -> Fusion Model -> Behavior Agent)
+duckdb>=1.1            # email / http preprocessing (same SQL as the training notebooks)
+numpy
+scipy
+pyarrow
+torch==2.11.0          # version used to train model.pt (2.6.0 fails on the model's mask+slice assignment)
+openai>=1.0            # NVIDIA endpoint (OpenAI-compatible)
+python-dotenv
+tzlocal

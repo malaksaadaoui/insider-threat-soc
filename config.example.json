@@ -1,0 +1,17 @@
+{
+  "server_url": "http://192.168.56.1:8000",
+  "token": "change-me-long-random-string",
+  "spool_path": "C:/ProgramData/InsiderAgent/spool.db",
+  "bookmark_dir": "C:/ProgramData/InsiderAgent/bookmarks",
+  "agents": ["logon", "device", "file", "email"],
+  "mailpit_url": "http://localhost:8025",
+  "logon_types": [2, 10, 11],
+  "start_from": "now",
+  "file_collapse_seconds": 1.0,
+  "user_map_path": null,
+  "file_monitoring_mode": "watchdog",
+  "watched_paths": [
+    "C:\\Users\\Employee1\\Documents",
+    "C:\\Users\\Employee2\\Documents"
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "server_url": "http://localhost:8000",
+  "token": "test-token-change-this-in-production",
+  "spool_path": "data/spool.db",
+  "bookmark_dir": "data/bookmarks",
+  "agents": ["logon", "device", "file", "http", "email", "agentic"],
+  "mailpit_url": "http://localhost:8025",
+  "logon_types": [2, 7, 10, 11],
+  "start_from": "now",
+  "file_collapse_seconds": 3.0,
+  "user_map_path": null,
+  "file_monitoring_mode": "watchdog",
+  "watched_paths": [
+    "C:\\Users\\User\\Documents",
+    "C:\\Users\\User\\Desktop",
+    "C:\\Users\\User\\Downloads"
+  ],
+  "track_file_opens": true,
+  "agentic_config": {
+    "enabled": true,
+    "llm_provider": "groq",
+    "llm_model": "llama-3.1-70b-versatile",
+    "api_key_env_var": "GROQ_API_KEY",
+    "scenario_mode": "template",
+    "scenario_templates": [
+      "normal_workday",
+      "usb_exfiltration",
+      "normal_usb",
+      "after_hours_legitimate"
+    ],
+    "generation_interval_seconds": 300,
+    "rate_limit_events_per_hour": 200,
+    "ollama_config": {
+      "model": "llama3.1:8b",
+      "base_url": "http://localhost:11434",
+      "timeout_seconds": 120
+    }
+  }
+}

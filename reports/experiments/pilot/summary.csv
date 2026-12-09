@@ -1,0 +1,12 @@
+group,condition,runs,cert_P,cert_R,FPR,cert_ROC,cert_PR,act_R,act_ROC,act_PR,FA/day,detected
+S1_leak|cert|late,B_original,1,0.037,0.08,0.08,0.709,0.0682,0.0,0.9149,0.0336,0.9286,1/1
+S1_leak|cert|late,C_personal,1,0.0625,0.12,0.06923,0.7979,0.0911,0.0,0.9241,0.0378,0.8036,1/1
+S5_cloud_upload|cert|late,B_original,1,0.0182,1.0,0.08133,0.9473,0.0278,1.0,0.9473,0.0278,1.0,1/1
+S5_cloud_upload|cert|late,C_personal,1,0.0,0.0,0.07078,0.9428,0.0256,0.0,0.9428,0.0256,0.8704,0/1
+all_attacks|cert|any,B_original,2,0.0275,0.1154,0.08067,0.7265,0.0385,0.25,0.9229,0.0228,0.9643,2/2
+all_attacks|cert|any,C_personal,2,0.0316,0.1154,0.07002,0.8163,0.0531,0.0,0.9279,0.0244,0.837,1/2
+all_attacks|cert|late,B_original,2,0.0275,0.1154,0.08067,0.7265,0.0385,0.25,0.9229,0.0228,0.9643,2/2
+all_attacks|cert|late,C_personal,2,0.0316,0.1154,0.07002,0.8163,0.0531,0.0,0.9279,0.0244,0.837,1/2
+normal_only|cert|any,B_original,1,0.0,,0.08202,,,,,,0.9811,
+normal_only|cert|any,C_personal,1,0.0,,0.07571,,,,,,0.9057,
+llm_scenarios|llm|n/a,A_original,1,0.5723,0.2146,0.28216,0.4355,0.5835,,,,34.0,1/1
