@@ -13,10 +13,17 @@ output fusion lekhra/fusion_day_embeddings (1).npz
 output fusion lekhra/fusion_event_scores (1).parquet
 output fusion lekhra/fusion_day_scores (2).parquet
 
-# caches and editor files
+# other model files (model.pt is kept on purpose: the system needs it)
+*.pth
+*.onnx
+*.safetensors
+
+# caches, environments, editor files
 __pycache__/
-*.pyc
+*.py[cod]
 .pytest_cache/
+.venv/
 .vscode/
+*.log
 *.db-wal
 *.db-shm
