@@ -90,9 +90,38 @@ def create_app(dataset: str = "unified") -> FastAPI:
         except FileNotFoundError as e:
             raise HTTPException(503, f"no pipeline results yet: {e}")
 
+    from cyberia.dashboard.soc import Soc
+    soc = Soc(data)
+
     @app.get("/")
     def index():
         return FileResponse(STATIC / "index.html", headers={"Cache-Control": "no-store"})
+
+    @app.get("/classic")
+    def classic():
+        """The previous dashboard: live feed, event explorer, incident pages (AI investigation, Excel export, close)."""
+        return FileResponse(STATIC / "classic.html", headers={"Cache-Control": "no-store"})
+
+    # ---- SOC view (static/index.html): overview, employee case page, score comparison, decisions
+    @app.get("/api/soc/overview")
+    def soc_overview():
+        return JSONResponse(guard(soc.overview))
+
+    @app.get("/api/soc/user/{u}")
+    def soc_user(u: str, truth: bool = False):
+        return JSONResponse(guard(soc.user, u, truth))
+
+    @app.get("/api/soc/compare")
+    def soc_compare():
+        return JSONResponse(guard(soc.compare))
+
+    @app.get("/api/soc/cases")
+    def soc_cases():
+        return JSONResponse(guard(soc.cases))
+
+    @app.get("/api/soc/case/{cid}")
+    def soc_case(cid: str):
+        return JSONResponse(guard(soc.case, cid))
 
     @app.get("/api/overview")
     def overview():

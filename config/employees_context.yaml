@@ -1,0 +1,15 @@
+# Employee context for the Risk & Decision Agent (decision_agent/context.py). Business facts, filled by HR / IT.
+#
+#   role               free text (e.g. "accountant", "sysadmin")
+#   privilege          standard | elevated | admin
+#   data_sensitivity   public | internal | confidential | restricted   (the most sensitive data the person can reach)
+#
+# An employee who is not listed, or a field left out, is "unknown". Unknown is never treated as safe: for the impact,
+# an unknown privilege or sensitivity counts as the highest level, and the decision says so.
+#
+# Example:
+#   employees:
+#     ALICE: {role: accountant, privilege: standard, data_sensitivity: confidential}
+#     BOB:   {role: sysadmin,   privilege: admin,    data_sensitivity: restricted}
+
+employees: {}

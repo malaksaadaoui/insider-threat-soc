@@ -1,6 +1,7 @@
 # secrets: never push
 .env
-config.json
+# the private token at the root only (the model's own config.json is needed and pushed)
+/config.json
 
 # collected activity, databases, scores (private, and large)
 data/

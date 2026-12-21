@@ -3,7 +3,7 @@ pydantic>=2.5
 fastapi>=0.110
 uvicorn>=0.27
 httpx>=0.27
-pandas>=2.0
+pandas>=2.0,<3     # pandas 3 makes exported arrays read-only and breaks the export step
 tzdata            # time zones on Windows
 # agent (Windows VM only)
 pywin32; sys_platform == "win32"
@@ -23,3 +23,5 @@ torch==2.11.0          # version used to train model.pt (2.6.0 fails on the mode
 openai>=1.0            # NVIDIA endpoint (OpenAI-compatible)
 python-dotenv
 tzlocal
+openpyxl               # Excel export of an incident (dashboard)
+pyyaml                 # config/decision.yaml (Risk & Decision Agent)

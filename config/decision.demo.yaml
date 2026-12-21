@@ -1,0 +1,40 @@
+# DEMO PLACEHOLDERS - NOT BUSINESS VALUES.
+#
+# Written by a developer so the Decision Agent can run end to end on the simulated employees. Used only for the values
+# that config/decision.yaml still marks "to fill", and only while decision.yaml says demo_placeholders_allowed: true.
+# Every decision made with them is marked config_status = "demo placeholders". Replace them in decision.yaml.
+# Units: arbitrary cost units; only ratios matter.
+
+data_sensitivity_impact:
+  public: 5
+  internal: 40
+  confidential: 150
+  restricted: 400
+
+privilege_multiplier:
+  standard: 1.0
+  elevated: 1.5
+  admin: 2.5
+
+actions:
+  monitor:                {cost: 0.0, disruption_if_benign: 0.0, residual_risk: 1.00, analyst_minutes: 0}
+  ticket:                 {cost: 0.5, disruption_if_benign: 0.0, residual_risk: 0.80, analyst_minutes: 20}
+  notify_analyst:         {cost: 1.5, disruption_if_benign: 0.5, residual_risk: 0.45, analyst_minutes: 45}
+  reversible_containment: {cost: 2.0, disruption_if_benign: 6.0, residual_risk: 0.15, analyst_minutes: 30}
+  strong_containment:     {cost: 4.0, disruption_if_benign: 30.0, residual_risk: 0.03, analyst_minutes: 60}
+
+soc_capacity:
+  analyst_minutes_per_day: 240
+
+# Context of the SIMULATED employees (they are not real people, so nobody can fill config/employees_context.yaml for
+# them). Used only for employees that employees_context.yaml does not list. EMP006 and EMP011 are left out on purpose:
+# they show the "unknown is never safe" rule.
+employees:
+  EMP005: {role: sales assistant,     privilege: standard, data_sensitivity: internal}
+  EMP007: {role: engineer,            privilege: standard, data_sensitivity: confidential}
+  EMP008: {role: finance analyst,     privilege: standard, data_sensitivity: confidential}
+  EMP009: {role: marketing,           privilege: standard, data_sensitivity: internal}
+  EMP010: {role: project manager,     privilege: elevated, data_sensitivity: confidential}
+  MALEK:  {role: IT support,          privilege: admin,    data_sensitivity: restricted}
+  OMAR:   {role: R&D engineer,        privilege: standard, data_sensitivity: restricted}
+  RAMI:   {role: accountant,          privilege: standard, data_sensitivity: confidential}

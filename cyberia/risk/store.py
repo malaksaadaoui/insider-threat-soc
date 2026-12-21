@@ -46,6 +46,22 @@ CREATE TABLE IF NOT EXISTS findings(
   source TEXT, hash TEXT, body TEXT);
 CREATE INDEX IF NOT EXISTS ix_f_inc ON findings(incident_id, id);
 CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value TEXT);
+-- Behavior Agent score (cyberia/behavior_agent/behavior_score.py): behaviour over time, next to the event scores above.
+-- ba_daily and ba_periods are recomputed from scored_events (derived, causal); ba_reports is append-only (the trigger
+-- of the Decision Agent: one report per new or materially changed suspicious period).
+CREATE TABLE IF NOT EXISTS ba_daily(
+  user TEXT NOT NULL, day TEXT NOT NULL, evidence REAL, base_mean REAL, base_sd REAL, baseline TEXT, drift REAL,
+  period_id TEXT, duration INTEGER, stages INTEGER, stage_list TEXT, sources INTEGER, source_list TEXT,
+  model_peak REAL, model_score REAL, model_flag INTEGER, ba_stat REAL, ba_score REAL, ba_flag INTEGER, ba_line REAL,
+  computed_wall TEXT, PRIMARY KEY(user, day));
+CREATE TABLE IF NOT EXISTS ba_periods(
+  period_id TEXT PRIMARY KEY, user TEXT NOT NULL, start TEXT NOT NULL, end TEXT NOT NULL, open INTEGER NOT NULL,
+  ba_score_peak REAL, ba_score_now REAL, body TEXT NOT NULL, computed_wall TEXT);
+CREATE INDEX IF NOT EXISTS ix_bap_user ON ba_periods(user, start);
+CREATE TABLE IF NOT EXISTS ba_reports(
+  report_id TEXT PRIMARY KEY, period_id TEXT NOT NULL, user TEXT NOT NULL, written TEXT NOT NULL, hash TEXT NOT NULL,
+  body TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS ix_bar_period ON ba_reports(period_id, written);
 """
 
 
