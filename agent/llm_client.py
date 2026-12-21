@@ -98,8 +98,25 @@ class LLMClient:
             "quota exceeded",
         ))
 
+    @staticmethod
+    def _is_unavailable(error):
+        """The provider or its model is down (not a mistake in our request): use the fallback provider."""
+        message = str(error).lower()
+        return any(term in message for term in (
+            "degraded",
+            "cannot be invoked",
+            "unavailable",
+            "overloaded",
+            "502",
+            "503",
+            "504",
+            "timed out",
+            "timeout",
+            "connection",
+        ))
+
     def call(self, messages, tools=None, max_iterations=1):
-        """Generate one LLM response. Automatically fallback on quota errors."""
+        """Generate one LLM response. Automatically fallback on quota errors or when the provider is down."""
 
         del max_iterations  # Retained for backward compatibility.
 
@@ -107,10 +124,10 @@ class LLMClient:
             try:
                 return self._call_nvidia(messages, tools)
             except Exception as exc:
-                if not self._is_rate_limit(exc):
+                if not (self._is_rate_limit(exc) or self._is_unavailable(exc)):
                     raise
 
-                log.warning("NVIDIA rate limit/quota reached: %s", exc)
+                log.warning("NVIDIA rate limit/quota reached or model unavailable: %s", exc)
                 self.switch_to_fallback()
                 return self.call(messages, tools)
 

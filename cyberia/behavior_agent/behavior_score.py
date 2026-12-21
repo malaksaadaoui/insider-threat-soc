@@ -360,25 +360,15 @@ def update(dataset: str = "unified", db=None) -> dict:
     return {"days": int(len(daily)), "periods": len(pers), "open_periods": sum(p["open"] for p in pers), "reports": n_rep}
 
 
-def update_and_decide(dataset: str = "unified") -> dict:
-    """The event-driven chain after every risk-engine update (live pass, night close): recompute the Behavior Agent score;
-    every new or materially changed period writes a report, and the Risk & Decision Agent handles each new report once.
+def update_safely(dataset: str = "unified") -> dict:
+    """After every risk-engine update (live pass, night close): recompute the Behavior Agent score. Every new or
+    materially changed period writes a report (ba_reports), kept for a Decision Agent (removed for now).
     Never raises: a failure is returned (and logged) so scoring keeps running."""
-    out = {}
     try:
-        out["behavior"] = update(dataset)
+        return {"behavior": update(dataset)}
     except Exception as e:
         log.exception("behavior score failed")
         return {"behavior": {"error": str(e)[:300]}}
-    try:
-        from decision_agent import agent
-        d = agent.process_pending(dataset)
-        out["decisions"] = {"reports": d["reports"], "config_status": d["config_status"],
-                            "cases": [f"{x['case']} r{x['revision']}: {x['action']} ({x['status']})" for x in d["decisions"]]}
-    except Exception as e:
-        log.exception("decision agent failed")
-        out["decisions"] = {"error": str(e)[:300]}
-    return out
 
 
 def read_daily(con, user: str | None = None) -> pd.DataFrame:
@@ -390,9 +380,8 @@ def main():
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--dataset", default="unified")
-    ap.add_argument("--decide", action="store_true", help="then let the Risk & Decision Agent handle the new reports")
     a = ap.parse_args()
-    print(json.dumps(update_and_decide(a.dataset) if a.decide else update(a.dataset), indent=1, default=str))
+    print(json.dumps(update(a.dataset), indent=1, default=str))
 
 
 if __name__ == "__main__":

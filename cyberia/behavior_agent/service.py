@@ -11,7 +11,7 @@ What it does, by itself:
     usual habits, missing data, and the risk engine's replay of the final scores. No daily or weekly LLM report.
   * after every live pass: the RISK ENGINE (cyberia/risk/) updates each employee's risk and opens or updates incidents;
     then the Behavior Agent score (behavior_score.py) is recomputed, and every new or changed suspicious period writes a
-    report that the Risk & Decision Agent (decision_agent/) handles once (event-driven; the night close does the same);
+    report (kept for a Decision Agent, removed for now; the night close does the same);
     an investigator thread asks the Behavior Agent (investigate.py) to investigate new or meaningfully changed incidents.
   * on start: if a closed day was never closed (the computer was off at night), it closes it first (catch-up).
 Live scoring has its own thread and its own export folder (data/pipeline/<dataset>_live), so it keeps running while the
@@ -140,8 +140,8 @@ class Agent:
                     log.exception("risk engine failed")
                     risk = {"error": str(e)[:300]}
                 if risk and "error" not in risk and (risk["new"] or risk["changed"]):
-                    from cyberia.behavior_agent.behavior_score import update_and_decide
-                    risk["behavior_and_decisions"] = update_and_decide(self.dataset)
+                    from cyberia.behavior_agent.behavior_score import update_safely
+                    risk["behavior"] = update_safely(self.dataset)
             now = datetime.now()
             self.save(live_running=False, last_live={**r, "finished": now.isoformat(timespec="seconds")}, last_risk=risk,
                       next_live=(now + timedelta(seconds=self.live_seconds)).isoformat(timespec="seconds"))

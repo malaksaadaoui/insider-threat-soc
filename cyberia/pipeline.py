@@ -17,7 +17,7 @@ Steps
   6. habits      usual habits and missing data (cyberia/behavior_agent/evolution.py)
   7. risk        the final scores replace the live ones in the risk engine (cyberia/risk/engine.py replay): incidents stay
   8. behaviour   the Behavior Agent score (cyberia/behavior_agent/behavior_score.py): suspicious periods; every new or
-                 changed period writes a report, handled once by the Risk & Decision Agent (decision_agent/)
+                 changed period writes a report (kept for a Decision Agent, removed for now)
 Outputs: reports/<dataset>/<through_day>/_ranking.json, _run_summary.json, plus the latest copies in reports/<dataset>/.
 The LLM never scores, never ranks, and nothing it writes is learnt from. There are no daily or weekly LLM reports: the
 risk engine works all day, and the Behavior Agent investigates incidents when they open or change (service.py).
@@ -149,9 +149,9 @@ def run(dataset: str, through_day: str | None, use_llm: bool, users: list[str] |
         risk_info = Engine(dataset).replay(fin, through)
     except Exception as e:
         log.warning("risk engine replay failed: %s", e); risk_info = f"failed: {e}"
-    # behaviour over time on the final scores; each new or changed suspicious period -> a report -> the Decision Agent
-    from cyberia.behavior_agent.behavior_score import update_and_decide
-    behavior_info = update_and_decide(dataset)
+    # behaviour over time on the final scores; each new or changed suspicious period -> a report
+    from cyberia.behavior_agent.behavior_score import update_safely
+    behavior_info = update_safely(dataset)
     ranking_doc = {"through_day": through, "dataset": dataset, "versions": ver, "policy": ranking.policy(),
                    "employees": [{**r, "origin": reg.get(r["user"], {}).get("origin")} for r in rank]}
     summary = {"dataset": dataset, "through_day": through, "started": t0.isoformat(timespec="seconds"),
@@ -166,7 +166,7 @@ def run(dataset: str, through_day: str | None, use_llm: bool, users: list[str] |
         (d / "_ranking.json").write_text(json.dumps(ranking_doc, indent=2, default=str), encoding="utf-8")
         (d / "_run_summary.json").write_text(json.dumps(summary, indent=2, default=str), encoding="utf-8")
     summary["risk"] = risk_info
-    summary["behavior_and_decisions"] = behavior_info
+    summary["behavior"] = behavior_info
     summary["weekly_evolution"] = evo_info
     try:
         from cyberia.behavior_agent import all_events_page

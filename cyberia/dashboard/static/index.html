@@ -121,9 +121,9 @@ ul.plain{margin:4px 0;padding-left:18px}
  <div class="brand">CYBERIA<small>Insider-threat SOC</small></div>
  <nav id="nav">
   <a href="#/" data-r="overview"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>Overview</a>
-  <a href="#/cases" data-r="cases"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 3h10v10H3z"/><path d="M5.5 8l2 2 3-4"/></svg>Decisions</a>
   <a href="#/compare" data-r="compare"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 12l4-5 3 3 5-7"/><path d="M2 14h12"/></svg>Model vs Behavior</a>
-  <a href="/classic" data-r="classic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8h10M9 4l4 4-4 4"/></svg>Classic view</a>
+  <a href="#/live" data-r="live"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1.5 8h3l2-5 3 10 2-5h3"/></svg>Live activity</a>
+  <a href="#/incidents" data-r="incidents"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2l6 11H2z"/><path d="M8 6.5v3M8 11.2v.3"/></svg>Incidents <span class="badge lv-crit" id="nav-inc" style="display:none;margin-left:auto"></span></a>
  </nav>
  <div class="side-foot">
   <label class="toggle"><input type="checkbox" id="truth"> Show simulation ground truth</label>
@@ -141,8 +141,6 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const SRC = ["authentication","email","device","file","http"];
 const SRCN = {authentication:"Logon",email:"Email",device:"USB device",file:"File",http:"Web",volume:"Daily summary"};
 const STAGES = ["access","preparation","collection","exfiltration"];
-const ACT = {monitor:["Monitor","good"],ticket:["Ticket","warn"],notify_analyst:["Notify analyst","warn"],reversible_containment:["Reversible containment","serious"],strong_containment:["Strong containment","crit"]};
-const HYP = {insider:"Insider",compromised_account:"Compromised account",phishing_victim:"Phishing victim",legitimate_change:"Legitimate change",insufficient_data:"Insufficient data"};
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const fmt = (v, d=0) => v == null || Number.isNaN(v) ? "—" : Number(v).toLocaleString("en", {maximumFractionDigits:d, minimumFractionDigits:d});
 const pct = v => v == null ? "—" : `${Math.round(v * 100)} %`;
@@ -150,13 +148,11 @@ const dayMs = 864e5, D = s => new Date(s.slice(0,10) + "T00:00:00Z").getTime();
 const dstr = t => new Date(t).toISOString().slice(0,10);
 const truthOn = () => $("#truth").checked;
 async function api(u){ const r = await fetch(u, {cache:"no-store"}); if(!r.ok){ let m = r.status; try{ m = (await r.json()).detail || m }catch(e){} throw new Error(m) } return r.json() }
-function actBadge(a, status){ if(!a) return `<span class="mut small">no case</span>`; const [t, lv] = ACT[a] || [a, "warn"];
-  return `<span class="badge lv-${lv}"><i></i>${esc(t)}</span>` + (status === "pending_approval" ? ` <span class="badge" title="A human must approve before the Response Agent acts">⏸ pending approval</span>` : "") }
 const srcChip = m => `<span class="chip"><span class="sw" style="background:var(--src-${m})"></span>${esc(SRCN[m] || m)}</span>`;
 const miniStages = st => `<span class="mini-st" title="${esc((st||[]).join(" → ") || "no stage")}">${STAGES.map(s => `<span class="${(st||[]).includes(s) ? "on" : ""}"></span>`).join("")}</span>`;
 function loading(n=3){ return `<div class="card"><div class="skel" style="height:22px;width:40%;margin-bottom:12px"></div>${Array.from({length:n}, () => `<div class="skel" style="height:14px;margin:8px 0"></div>`).join("")}</div>` }
 function errorState(e, retry){ return `<div class="card state" role="alert"><b>Could not load this view</b>${esc(e.message || e)}<br><br>
-  ${/no pipeline results|risk.db|503/.test(String(e.message)) ? `No results yet: run <code>python -m cyberia.pipeline run</code>, then <code>python -m cyberia.behavior_agent.behavior_score</code> and <code>python -m decision_agent.agent</code>.<br><br>` : ""}
+  ${/no pipeline results|risk.db|503/.test(String(e.message)) ? `No results yet: run <code>python -m cyberia.pipeline run</code>, then <code>python -m cyberia.behavior_agent.behavior_score</code>.<br><br>` : ""}
   <button class="btn" onclick="${retry}">Try again</button></div>` }
 const featName = t => String(t || "").replace(/ n compared with the user's average of the previous 30 days/i, " (vs own 30-day average)").replace(/ compared with the user's average of the previous 30 days/i, " (vs own 30-day average)");
 const empty = (title, body) => `<div class="state"><b>${esc(title)}</b>${body}</div>`;
@@ -283,19 +279,6 @@ function timeline(el, U, range){
   hit.onmouseleave = () => { hideTip(); xh.setAttribute("visibility", "hidden") };
 }
 
-// horizontal bars: expected cost per action (one series; the chosen bar in its risk-level colour, others neutral)
-function costBars(el, ec, chosen){
-  const acts = Object.keys(ec), W = el.clientWidth || 500, rowH = 26, m = {l:170, r:64}, iw = W - m.l - m.r, H = acts.length * rowH + 24; // x axis: expected cost (business units)
-  const T = ticks(Math.max(...Object.values(ec))), xmax = T.max, x = v => m.l + v / xmax * iw;
-  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Expected cost of each action">`;
-  for(const v of T.out){ s += `<line x1="${x(v)}" x2="${x(v)}" y1="0" y2="${H - 20}" stroke="var(--grid)"/><text x="${x(v)}" y="${H - 6}" text-anchor="middle">${fmt(v)}</text>` }
-  acts.forEach((a, i) => { const y = i * rowH + 4, [t, lv] = ACT[a]; const fill = a === chosen ? `var(--${lv === "crit" ? "crit" : lv})` : "var(--axis)";
-    s += `<text x="${m.l - 8}" y="${y + 13}" text-anchor="end" style="fill:var(--ink);${a === chosen ? "font-weight:600" : ""}">${esc(t)}${a === chosen ? " ✓" : ""}</text>`
-       + `<rect x="${m.l}" y="${y + 3}" width="${Math.max(2, x(ec[a]) - m.l)}" height="14" rx="3" fill="${fill}"/><text x="${x(ec[a]) + 6}" y="${y + 14}">${fmt(ec[a], 1)}</text>` });
-  s += `<line x1="${m.l}" x2="${m.l}" y1="0" y2="${H - 20}" stroke="var(--axis)"/></svg>`;
-  el.innerHTML = s;
-}
-
 // comparison strips: per employee, the days each score flags
 function strips(el, users, days){
   const W = el.clientWidth || 1000, m = {l:80, r:12}, iw = W - m.l - m.r, rowH = 30, H = users.length * rowH + 28;
@@ -318,21 +301,17 @@ async function overview(){
   const M = $("#main"); M.innerHTML = `<div class="head"><h1>Overview</h1></div>` + loading(6);
   let o; try { o = OV = await api("/api/soc/overview") } catch(e){ M.innerHTML = `<div class="head"><h1>Overview</h1></div>` + errorState(e, "route()"); return }
   $("#through").textContent = `Scores through ${o.through}`;
-  const open = o.open_periods, cs = o.cases;
+  const open = o.open_periods, nInc = o.employees.reduce((t, e) => t + (e.open_incidents || 0), 0);
   M.innerHTML = `<div class="head"><div><h1>Overview</h1><div class="sub">${o.employees.length} employees · scores through ${esc(o.through)} · dataset ${esc(o.dataset)}</div></div></div>
-  ${cs.config_status && cs.config_status !== "complete" ? `<div class="note" style="margin-bottom:16px"><b>Decisions use ${esc(cs.config_status)}.</b> Business inputs in <code>config/decision.yaml</code> are still “to fill”; see <a href="#/cases">Decisions</a>.</div>` : ""}
   <div class="tiles">
    <div class="tile"><div class="l">Open suspicious periods</div><div class="v">${open.length}</div><div class="d">${o.periods_total} periods in total</div></div>
-   <div class="tile"><div class="l">Cases</div><div class="v">${cs.total}</div><div class="d">one per employee and suspicious period</div></div>
-   <div class="tile"><div class="l">Pending approval</div><div class="v">${cs.pending_approval}</div><div class="d">strong actions wait for a human</div></div>
-   <div class="tile"><div class="l">Containment proposed</div><div class="v">${(cs.by_action.reversible_containment || 0) + (cs.by_action.strong_containment || 0)}</div><div class="d">reversible + strong</div></div>
+   <div class="tile"><div class="l">Open incidents</div><div class="v">${nInc}</div><div class="d"><a href="#/incidents">risk engine, closed by you</a></div></div>
+   <div class="tile"><div class="l">Employees with an open period</div><div class="v">${new Set(open.map(p => p.user)).size}</div><div class="d">of ${o.employees.length} employees</div></div>
   </div>
-  <div class="card"><h2>Employees ranked by risk</h2><div class="desc">Ranked by the Decision Agent's risk (probability × impact + urgency) when the employee has a case, then by the Behavior Agent score. Scores are 30-day peaks, 0–100 percentiles of the reference days.</div>
-   ${o.employees.length ? `<div style="overflow-x:auto"><table><thead><tr><th>#</th><th>Employee</th><th class="n">Risk</th><th>Hypothesis</th><th>Action</th><th class="n">Behavior score</th><th class="n">Model score</th><th>Open suspicious period</th><th>Collection</th></tr></thead><tbody>
+  <div class="card"><h2>Employees ranked by risk</h2><div class="desc">Ranked by the Behavior Agent score, then by the model score. Scores are 30-day peaks, 0–100 percentiles of the reference days.</div>
+   ${o.employees.length ? `<div style="overflow-x:auto"><table><thead><tr><th>#</th><th>Employee</th><th class="n">Behavior score</th><th class="n">Model score</th><th>Open suspicious period</th><th>Collection</th></tr></thead><tbody>
    ${o.employees.map((e, i) => `<tr class="click" onclick="location.hash='#/user/${encodeURIComponent(e.user)}'">
      <td class="n mut">${i + 1}</td><td><b>${esc(e.user)}</b>${e.origin === "simulated" ? ` <span class="mut small">simulated</span>` : ""}</td>
-     <td class="n">${e.decision_risk == null ? `<span class="mut">—</span>` : fmt(e.decision_risk, 1)}</td>
-     <td>${e.hypothesis ? esc(HYP[e.hypothesis]) : `<span class="mut">—</span>`}</td><td>${actBadge(e.action, e.action_status)}</td>
      <td class="n">${fmt(e.ba_peak_30d, 1)}</td><td class="n">${fmt(e.model_peak_30d, 1)}</td>
      <td>${e.open_period ? `${miniStages(e.open_period.stages)} <span class="small">since ${esc(e.open_period.start)} · ${e.open_period.days} d</span>` : `<span class="mut small">none</span>`}</td>
      <td>${e.data_problem ? `<span class="badge lv-warn" title="${esc(e.data_problem)}"><i></i>check collection</span>` : `<span class="mut small">complete</span>`}</td></tr>`).join("")}</tbody></table></div>`
@@ -359,22 +338,20 @@ let RANGE = 90;
 async function userPage(u){
   const M = $("#main"); M.innerHTML = `<div class="crumb"><a href="#/">Overview</a> /</div><div class="head"><h1>${esc(u)}</h1></div>` + loading(8);
   let U; try { U = await api(`/api/soc/user/${encodeURIComponent(u)}${truthOn() ? "?truth=1" : ""}`) } catch(e){ M.innerHTML = `<div class="crumb"><a href="#/">Overview</a> /</div><div class="head"><h1>${esc(u)}</h1></div>` + errorState(e, "route()"); return }
-  const cases = U.cases.slice().sort((a, b) => (b.risk ?? -1) - (a.risk ?? -1));
   const per = U.periods.slice().sort((a, b) => (b.open - a.open) || b.end.localeCompare(a.end));
-  const P = per[0], c = (P && cases.find(x => x.period_id === P.period_id)) || cases[0];
-  const other = cases.filter(x => x !== c);
+  const P = per[0], openInc = U.incidents.filter(i => i.status === "open");
   const last = U.daily[U.daily.length - 1] || {};
   const stageRow = p => `<div class="stages">${STAGES.map(st => { const x = (p?.stages || []).find(s => s.stage === st);
       return `<div class="stg ${x ? "on" : "off"}"><span class="dot"></span><b>${st[0].toUpperCase() + st.slice(1)}</b>${x ? `${x.evidence} red event${x.evidence > 1 ? "s" : ""}<br>first ${esc(x.first_seen.slice(0, 16))}` : "not seen"}</div>` }).join("")}</div>`;
   M.innerHTML = `<div class="crumb"><a href="#/">Overview</a> /</div>
   <div class="head"><div><h1>${esc(U.user)}</h1><div class="sub">${U.origin === "simulated" ? "Simulated employee · " : ""}activity ${esc((U.first || "").slice(0, 10))} → ${esc((U.last || "").slice(0, 10))} · ${U.card.clean_days} clean days in the personal card</div></div>
-   <div style="margin-left:auto;display:flex;gap:8px;align-items:center">${c ? `${actBadge(c.action, c.action_status)} <a class="btn" style="text-decoration:none" href="#/case/${encodeURIComponent(c.case_id)}">Open decision</a>` : ""}</div></div>
+</div>
   ${U.data_problem ? `<div class="note" style="margin-bottom:16px"><b>Collection:</b> ${esc(U.data_problem)}. Missing data is not behaviour.</div>` : ""}
   <div class="tiles">
-   <div class="tile"><div class="l">Decision</div><div class="v" style="font-size:18px">${c ? esc(HYP[c.hypothesis.label]) : "No case"}</div><div class="d">${c ? `risk ${fmt(c.risk, 1)} · probability ${c.probability == null ? "unknown" : pct(c.probability)}${other.length ? ` · ${other.length} other case${other.length > 1 ? "s" : ""}` : ""}` : "no suspicious period reported"}</div></div>
+   <div class="tile"><div class="l">Open incidents</div><div class="v">${openInc.length}</div><div class="d">${openInc.map(x => `<a href="#/incident/${encodeURIComponent(x.id)}">${esc(x.id)}</a>`).join(", ") || "none"}</div></div>
    <div class="tile"><div class="l">Behavior score, last day</div><div class="v">${last.ba_score == null ? "—" : fmt(last.ba_score, 1)}</div><div class="d">behaviour over time · ${esc(last.day || "")}</div></div>
    <div class="tile"><div class="l">Model score, last day</div><div class="v">${last.ba_score == null ? "—" : fmt(last.model_score, 1)}</div><div class="d">strongest single event</div></div>
-   <div class="tile"><div class="l">Suspicious periods</div><div class="v">${U.periods.length}</div><div class="d">${U.periods.filter(p => p.open).length} open · ${U.incidents.filter(i => i.status === "open").length} open risk-engine incidents</div></div>
+   <div class="tile"><div class="l">Suspicious periods</div><div class="v">${U.periods.length}</div><div class="d">${U.periods.filter(p => p.open).length} open</div></div>
   </div>
   <div class="card"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start">
     <div><h2>Timeline</h2><div class="desc">Both scores on the same days as the events of the 5 sources. Grey ticks are ordinary events; coloured marks are red events (above the model's limit).</div></div>
@@ -384,10 +361,8 @@ async function userPage(u){
   </div>
   ${P ? `<div class="row"><div class="card"><h2>Scenario stages ${P.open ? "· open period" : ""}</h2>
      <div class="desc">Period ${esc(P.start)} → ${esc(P.end)} (${P.days} days). Stages are read from what the model flagged; ${P.stages_in_order} of 4 appear in order.</div>${stageRow(P)}
-     <div class="small mut" style="margin-top:12px">Sources with evidence: ${P.sources.map(srcChip).join(" ") || "none"}${P.incidents.length ? ` · linked risk-engine incidents: ${P.incidents.map(esc).join(", ")}` : ""}</div></div>
-   ${c ? `<div class="card"><h2>Why this decision</h2><div class="desc"><a href="#/case/${encodeURIComponent(c.case_id)}">${esc(c.case_id)}</a> · ${esc(HYP[c.hypothesis.label])}: decided by code from the facts below.</div><ul class="plain">${c.hypothesis.because.map(b => `<li>${esc(b)}</li>`).join("")}</ul>
-     <div style="margin-top:8px">${actBadge(c.action, c.action_status)} ${c.capacity_limited ? `<span class="small mut">SOC capacity full: would be ${esc(ACT[c.preferred][0])}</span>` : ""}</div>
-     ${other.length ? `<div class="small mut" style="margin-top:12px">Other cases of ${esc(U.user)}: ${other.map(o => `<a href="#/case/${encodeURIComponent(o.case_id)}">${esc(o.case_id)}</a> (${esc(ACT[o.action]?.[0] || o.action)})`).join(", ")}</div>` : ""}</div>` : ""}</div>` : ""}
+     <div class="small mut" style="margin-top:12px">Sources with evidence: ${P.sources.map(srcChip).join(" ") || "none"}${P.incidents.length ? ` · linked incidents: ${P.incidents.map(i => `<a href="#/incident/${encodeURIComponent(i)}">${esc(i)}</a>`).join(", ")}` : ""}</div></div>
+  </div>` : ""}
   ${P ? `<div class="card"><h2>Evidence</h2><div class="desc">The strongest red events of the period ${esc(P.start)} → ${esc(P.end)} (${P.evidence_count} in total), in time order, with the feature the model found most unusual.</div>
     ${P.evidence.length ? `<div class="cards">${P.evidence.map(e => `<div class="ev"><div class="top">${e.module === "volume" ? `<span class="chip"><span class="sw" style="background:var(--src-${SRC.find(s => (e.top_feature || "").startsWith(s)) || "file"})"></span>Daily summary · ${esc(SRCN[SRC.find(s => (e.top_feature || "").startsWith(s)) || "file"])}</span>` : srcChip(e.module)}<span>${esc(e.at.slice(0, 16))}</span></div>
       <div class="what">${esc(e.what)}</div>
@@ -421,79 +396,161 @@ async function comparePage(){
   if(flagged.length && days) strips($("#c-strips"), flagged, days);
 }
 
-async function casesPage(){
-  const M = $("#main"); M.innerHTML = `<div class="head"><h1>Decisions</h1></div>` + loading(6);
-  let K; try { K = await api("/api/soc/cases") } catch(e){ M.innerHTML = `<div class="head"><h1>Decisions</h1></div>` + errorState(e, "route()"); return }
-  const cs = K.cases.slice().sort((a, b) => (a.risk == null) - (b.risk == null) || (b.risk ?? 0) - (a.risk ?? 0));
-  const today = new Date().toISOString().slice(0, 10);
-  M.innerHTML = `<div class="head"><div><h1>Decisions</h1><div class="sub">Risk & Decision Agent: one case per employee and suspicious period. Risk = probability × impact + urgency; the action has the lowest expected cost within SOC capacity.</div></div></div>
-  ${K.config_status !== "complete" ? `<div class="note" style="margin-bottom:16px"><b>${esc(K.config_status === "demo placeholders" ? "Demo placeholders in use." : "Business inputs missing.")}</b> These values of <code>config/decision.yaml</code> are still “to fill”: ${esc(K.to_fill.slice(0, 6).join(", "))}${K.to_fill.length > 6 ? ` and ${K.to_fill.length - 6} more` : ""}. ${K.config_status === "demo placeholders" ? "Costs, impacts and capacity come from <code>config/decision.demo.yaml</code> (not business values)." : "Every case goes to an analyst until they are filled."}</div>` : ""}
-  <div class="card"><h2>Case queue</h2><div class="desc">Highest risk first. Strong actions always wait for a human approval before the Response Agent may act. SOC capacity: ${K.capacity == null ? "to fill" : `${fmt(K.capacity)} analyst minutes per day`}.</div>
-  ${cs.length ? `<div style="overflow-x:auto"><table><thead><tr><th>Case</th><th>Employee</th><th>Hypothesis</th><th class="n">Probability</th><th class="n">Impact</th><th class="n">Urgency</th><th class="n">Risk</th><th>Action</th><th class="n">Rev.</th></tr></thead><tbody>
-   ${cs.map(c => `<tr class="click" onclick="location.hash='#/case/${encodeURIComponent(c.case_id)}'"><td class="num small">${esc(c.case_id)}</td><td><b>${esc(c.user)}</b></td><td>${esc(HYP[c.hypothesis.label])}</td>
-     <td class="n">${c.probability == null ? "unknown" : pct(c.probability)}</td><td class="n">${fmt(c.impact)}</td><td class="n">${fmt(c.urgency, 1)}</td><td class="n"><b>${fmt(c.risk, 1)}</b></td>
-     <td>${actBadge(c.action, c.action_status)}${c.capacity_limited ? `<div class="small mut">capacity full: would be ${esc(ACT[c.preferred][0])}</div>` : ""}</td><td class="n">${c.revision}</td></tr>`).join("")}</tbody></table></div>`
-   : empty("No case yet", "Cases open when the Behavior Agent reports a suspicious period: <code>python -m decision_agent.agent</code>.")}</div>`;
+// ============================================================== incidents (risk engine + AI investigation)
+// The risk engine opens an incident at score 90; the AI (Behavior Agent) investigates it; only the admin closes it.
+const TRIG = {A: "one very rare and reliable event", B: "red events built up over days (slow clock)", C: "linked red events from several sources (fast clock)"};
+const ML_LV = {"new employee or little history": "good", "ordinary activity that looks unusual": "good", "a change worth checking": "warn", "could be malicious": "crit"};
+const mlBadge = m => m ? `<span class="badge lv-${ML_LV[m] || "warn"}"><i></i>${esc(m)}</span>` : `<span class="mut small">not investigated yet</span>`;
+const scoreBadge = n => n == null ? `<span class="mut small">—</span>` : `<span class="badge lv-${n >= 90 ? "crit" : n >= 45 ? "warn" : "good"} num"><i></i>${n}/100</span>`;
+const incStatus = s => s === "open" ? `<span class="badge lv-crit"><i></i>open</span>` : `<span class="badge">closed</span>`;
+const splitList = v => (v || []).flatMap(o => String(o).split('","').map(t => t.replace(/^"+|"+$/g, "").trim())).filter(Boolean);
+const list = v => `<ul class="plain small">${splitList(v).map(o => `<li>${esc(o)}</li>`).join("") || "<li class='mut'>none</li>"}</ul>`;
+async function apiPost(u){ const r = await fetch(u, {method:"POST"}); if(!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || r.status); return r.json() }
+
+async function navIncidents(){ try { const r = await api("/api/incidents?status=open"), b = $("#nav-inc");
+  b.textContent = r.open || ""; b.style.display = r.open ? "inline-flex" : "none" } catch(e){} }
+
+async function incidentsPage(){
+  const M = $("#main"), f = (() => { try { return localStorage.getItem("incFilter") || "open" } catch(e){ return "open" } })();
+  M.innerHTML = `<div class="head"><h1>Incidents</h1></div>` + loading(6);
+  let r; try { r = await api("/api/incidents" + (f === "all" ? "" : `?status=${f}`)) }
+  catch(e){ M.innerHTML = `<div class="head"><h1>Incidents</h1></div>` + errorState(e, "route()"); return }
+  window._incF = v => { try { localStorage.setItem("incFilter", v) } catch(e){} incidentsPage() };
+  M.innerHTML = `<div class="head"><div><h1>Incidents</h1><div class="sub">Opened by the risk engine when an employee's score reaches 90, investigated by the AI, closed by you.</div></div></div>
+  <div class="card"><div style="display:flex;gap:8px;align-items:center;margin-bottom:12px"><div class="seg" role="group">
+    ${[["open","Open"],["resolved","Closed"],["all","All"]].map(([k, n]) => `<button class="${f === k ? "on" : ""}" onclick="_incF('${k}')">${n}</button>`).join("")}</div>
+    <span class="small mut">${r.incidents.length} shown · ${r.open} open</span></div>
+   ${r.incidents.length ? `<table><thead><tr><th>Incident</th><th>Employee</th><th class="n">Score now</th><th class="n">Highest</th><th>Why it opened</th><th>Sources</th><th class="n">Evidence</th><th>Last evidence</th><th>The AI thinks</th></tr></thead><tbody>
+    ${r.incidents.map(x => `<tr class="click" onclick="location.hash='#/incident/${encodeURIComponent(x.id)}'">
+      <td class="small">${esc(x.id)}<div>${incStatus(x.status)}</div></td><td><b>${esc(x.user)}</b></td>
+      <td class="n">${scoreBadge(x.risk_now?.score)}</td><td class="n">${scoreBadge(x.peak_score)}</td>
+      <td class="small"><b>${esc(x.trigger)}</b> · ${esc(TRIG[x.trigger] || "")}</td><td>${(x.modules || []).map(srcChip).join(" ")}</td>
+      <td class="n">${x.n_evidence}</td><td class="num small">${esc((x.last_evidence_at || "").slice(0, 16))}</td><td>${mlBadge(x.finding?.most_likely)}</td></tr>`).join("")}</tbody></table>`
+    : empty("No incident here", "")}
+   <div class="small mut" style="margin-top:8px">An incident opens when: <b>A</b> ${TRIG.A} · <b>B</b> ${TRIG.B} · <b>C</b> ${TRIG.C}. It stays open, and new linked evidence is added to it, until you close it.</div></div>
+`;
 }
 
-async function casePage(cid){
-  const M = $("#main"); M.innerHTML = `<div class="crumb"><a href="#/cases">Decisions</a> /</div><div class="head"><h1>${esc(cid)}</h1></div>` + loading(8);
-  let K; try { K = await api(`/api/soc/case/${encodeURIComponent(cid)}`) } catch(e){ M.innerHTML = `<div class="crumb"><a href="#/cases">Decisions</a> /</div><div class="head"><h1>${esc(cid)}</h1></div>` + errorState(e, "route()"); return }
-  const d = K.latest, r = d.risk, a = d.action, cx = d.context;
-  M.innerHTML = `<div class="crumb"><a href="#/cases">Decisions</a> /</div>
-  <div class="head"><div><h1>${esc(d.case_id)}</h1><div class="sub">Revision ${d.revision} · decided ${esc(d.decided_at)} · triggered by ${esc(d.trigger.report_id)} · <a href="#/user/${encodeURIComponent(d.user)}">${esc(d.user)}'s timeline</a></div></div>
-   <div style="margin-left:auto">${actBadge(a.chosen, a.status)}</div></div>
-  ${d.config_status !== "complete" ? `<div class="note" style="margin-bottom:16px"><b>Config: ${esc(d.config_status)}.</b> The numbers below use placeholders until <code>config/decision.yaml</code> is filled.</div>` : ""}
+function findingHtml(x){
+  if(!x) return `<div class="mut">Not investigated yet.</div>`;
+  if(x.status !== "explained") return `<div class="lv-crit">The last investigation failed (${esc(x.error || "")}).</div>`;
+  return `<div style="margin-bottom:8px">Most likely: ${mlBadge(x.most_likely)}</div><p style="margin:6px 0">${esc(x.summary)}</p>
+   <div class="row"><div><b class="small">Observed (facts)</b>${list(x.observations)}</div>
+    <div><b class="small">Possible explanations</b><ul class="plain small">${(x.hypotheses || []).map(h => `<li>${h.innocent ? `<span class="badge lv-good"><i></i>innocent</span>` : `<span class="badge lv-crit"><i></i>needs a look</span>`} ${esc(h.hypothesis)}</li>`).join("")}</ul>
+     <b class="small">How the events are linked</b>${list(x.relationships)}</div></div>
+   <p class="small"><b>Compared with normal:</b> ${esc(x.compared_with_normal || "")}</p><b class="small">What to check next</b>${list(x.next_steps)}
+   <div class="small mut">A hypothesis from the AI (${esc(x.source || "")}), checked by code: it changes no risk and decides nothing. Written ${esc((x.written || "").replace("T", " "))}.</div>`;
+}
+
+async function explainEvent(btn, m, id, force){
+  const box = btn.closest("tr").nextElementSibling.querySelector("td");
+  btn.closest("tr").nextElementSibling.style.display = ""; box.innerHTML = `<span class="mut">The AI is reading this event…</span>`;
+  let x; try { x = await api(`/api/event/${m}/${encodeURIComponent(id)}/explain${force ? "?force=true" : ""}`) }
+  catch(e){ box.innerHTML = `<span class="lv-crit">Could not reach the AI: ${esc(e.message)}</span>`; return }
+  if(x.status !== "explained"){ box.innerHTML = `<span class="lv-crit">No explanation this time (${esc(x.error || x.status)}).</span>`; return }
+  box.innerHTML = `<div style="margin-bottom:6px">Most likely: ${mlBadge(x.most_likely)}</div><div>${esc(x.in_plain_words)}</div><div class="small" style="margin-top:4px"><b>Why:</b> ${esc(x.why)}</div>
+   <ul class="plain small">${(x.possible_explanations || []).map(p => `<li>${p.innocent ? "innocent:" : "needs a look:"} ${esc(p.explanation)}</li>`).join("")}</ul>
+   ${(x.what_to_check || []).length ? `<b class="small">What to check</b>${list(x.what_to_check)}` : ""}<div class="small mut">A hypothesis from the AI (${esc(x.source)}): it changes no score and decides nothing.</div>`;
+}
+
+async function incidentPage(iid){
+  const M = $("#main"), top = `<div class="crumb"><a href="#/incidents">Incidents</a> /</div>`;
+  M.innerHTML = top + `<div class="head"><h1>${esc(iid)}</h1></div>` + loading(8);
+  let x; try { x = await api("/api/incident/" + encodeURIComponent(iid)) } catch(e){ M.innerHTML = top + `<div class="head"><h1>${esc(iid)}</h1></div>` + errorState(e, "route()"); return }
+  const peak = Math.max(0, ...x.timeline.map(t => t.score_after || 0)), q = encodeURIComponent(iid);
+  window._ask = async () => { $("#inc-ai").innerHTML = `<span class="mut">The AI is investigating…</span>`;
+    try { await apiPost(`/api/incident/${q}/investigate`) } catch(e){ $("#inc-ai").innerHTML = `<span class="lv-crit">${esc(e.message)}</span>`; return } incidentPage(iid) };
+  window._close = async () => { const note = $("#inc-note").value.trim();
+    if(!confirm("Close this incident? Its evidence is kept; it will no longer count in the risk.")) return;
+    try { await apiPost(`/api/incident/${q}/resolve?note=${encodeURIComponent(note)}`) } catch(e){ alert(e.message); return } navIncidents(); incidentPage(iid) };
+  const ev = x.timeline.filter(t => t.in_this_incident);
+  M.innerHTML = top + `<div class="head"><div><h1>${esc(x.user)} · ${esc(iid)}</h1><div class="sub">Opened ${esc(x.opened_at)} · <a href="#/user/${encodeURIComponent(x.user)}">${esc(x.user)}'s timeline</a></div></div>
+    <div style="margin-left:auto;display:flex;gap:8px;align-items:center">${incStatus(x.status)}<a class="btn" href="/api/incident/${q}/excel" download title="Excel: summary, what the AI found, red events, all events of the period">⬇ Excel</a></div></div>
   <div class="row">
-   <div class="card"><h2>1 · Intake</h2><div class="desc">One case per employee and suspicious period.</div><dl class="kv">
-     <dt>Employee</dt><dd>${esc(d.user)}</dd><dt>Period</dt><dd>${esc(d.incident.start)} → ${esc(d.incident.end)} (${d.incident.days} d)${d.incident.open ? " · open" : ""}</dd>
-     <dt>Linked incidents</dt><dd>${d.incident.linked_risk_incidents.map(esc).join(", ") || "none"}</dd>
-     <dt>Scores</dt><dd>Behavior peak ${fmt(d.scores.behavior_peak, 1)} · model peak ${fmt(d.scores.model_peak, 1)}</dd>
-     <dt>Stages</dt><dd>${miniStages(d.scores.stages)} ${esc(d.scores.stages.join(" → ") || "none")}</dd></dl></div>
-   <div class="card"><h2>2 · Context</h2><div class="desc">Unknown is never treated as safe. Source: ${esc(cx.source || "")}</div><dl class="kv">
-     <dt>Role</dt><dd>${esc(cx.role)}</dd><dt>Privilege</dt><dd>${esc(cx.privilege)}</dd><dt>Data sensitivity</dt><dd>${esc(cx.data_sensitivity)}</dd>
-     <dt>Phish360</dt><dd>${esc(cx.phish360.result)}</dd><dt>Past verdicts</dt><dd>${cx.past_verdicts.length ? cx.past_verdicts.map(v => esc(v.verdict)).join(", ") : "none"}</dd>
-     <dt>Not collected</dt><dd>${esc(cx.sources_not_collected.join(", ") || "none")}</dd></dl></div>
-   <div class="card"><h2>3 · Hypothesis</h2><div class="desc">Decided by code, in a fixed order.</div><div style="font-size:18px;font-weight:600;margin-bottom:4px">${esc(d.hypothesis.text)}</div>
-     <ul class="plain">${d.hypothesis.because.map(b => `<li>${esc(b)}</li>`).join("")}</ul></div>
+   <div class="card"><h2>Risk score</h2><div class="desc">90 = an incident opens.</div><dl class="kv">
+     <dt>Now</dt><dd>${scoreBadge(x.risk_now.score)}</dd><dt>Highest</dt><dd>${scoreBadge(peak)}</dd>
+     <dt>Clocks now</dt><dd class="num">slow ${fmt(x.risk_now.long, 2)} · fast ${fmt(x.risk_now.short, 2)} <span class="small mut">(halved every ${x.policy.clocks.long_half_life_days} days / ${x.policy.clocks.short_half_life_hours} h)</span></dd>
+     <dt>Evidence</dt><dd>${x.n_evidence} · last ${esc((x.last_evidence_at || "").slice(0, 16))}</dd><dt>Sources</dt><dd>${(x.modules || []).map(srcChip).join(" ")}</dd></dl></div>
+   <div class="card"><h2>Why it opened</h2><div class="desc">Condition ${esc(x.trigger)}: ${esc(TRIG[x.trigger] || "")}</div><div>${esc(x.reason || "")}</div>
+     ${x.status !== "open" ? `<div class="note" style="margin-top:12px"><b>Closed ${esc((x.resolved_at || "").replace("T", " "))}.</b> ${esc(x.resolution || "no note")}</div>` : ""}
+     ${x.other_incidents.length ? `<div class="small" style="margin-top:12px"><b>Other incidents of ${esc(x.user)}:</b> ${x.other_incidents.map(o => `<a href="#/incident/${encodeURIComponent(o.id)}">${esc(o.id)}</a> <span class="mut">(${esc(o.status)})</span>`).join(", ")}</div>` : ""}</div>
   </div>
-  <div class="row">
-   <div class="card"><h2>4 · Risk</h2><div class="desc">${esc(r.formula)}</div><dl class="kv">
-     <dt>Probability</dt><dd>${r.probability == null ? "unknown" : pct(r.probability)} <span class="small mut">${esc(r.probability_status || "")}${r.calibration?.n ? ` · fitted on ${r.calibration.n} labelled cases (${esc((r.calibration.sources || []).join(", "))}), leave-one-out` : ""}</span></dd>
-     <dt>Impact</dt><dd>${fmt(r.impact)} <span class="small mut">${esc(r.impact_inputs.data_sensitivity)} data × ${esc(r.impact_inputs.privilege)} privilege</span></dd>
-     ${r.impact_inputs.assumptions.map(x => `<dt></dt><dd class="small">⚠ ${esc(x)}</dd>`).join("")}
-     <dt>Urgency</dt><dd>${fmt(r.urgency, 2)} <span class="small mut">last evidence ${fmt(r.urgency_inputs.hours_since_last_evidence, 0)} h ago · stage progress ${fmt(r.urgency_inputs.stage_progress * 100)} %</span></dd>
-     <dt>Risk</dt><dd><b>${fmt(r.risk, 1)}</b></dd></dl>
-     ${r.probability_status === "calibrated" ? `<div class="note small" style="margin-top:12px">The probability mapping is fitted on very few labelled cases; on the simulated set its leave-one-out ranking is not better than chance (reports/behavior/SCORE_COMPARISON.md). Treat it as provisional until analysts' verdicts are added.</div>` : ""}</div>
-   <div class="card"><h2>5 · Action</h2><div class="desc">${esc(a.rule)}. Expected cost = cost + (1 − p) × disruption if innocent + residual risk × risk.</div>
-     ${a.expected_costs ? `<div class="chart" id="c-cost"></div>` : `<div class="note">${esc(a.rule)}</div>`}
-     <div class="small mut" style="margin-top:8px">Analyst minutes free before this decision: ${a.minutes_free_before == null ? "capacity to fill" : fmt(a.minutes_free_before)} · this action takes ${fmt(a.analyst_minutes)}${a.capacity_limited ? ` · capacity full: with free capacity it would be ${esc(ACT[a.preferred_with_free_capacity][0])}` : ""}</div>
-     <div style="margin-top:8px">${actBadge(a.chosen, a.status)}</div></div>
+  <div class="card"><div style="display:flex;align-items:center;gap:8px"><h2>What the AI found</h2><span style="flex:1"></span><button class="btn" onclick="_ask()">Ask the AI ${x.findings.length ? "again" : "now"}</button></div>
+   <div id="inc-ai" style="margin-top:8px">${findingHtml(x.findings[0])}</div>
+   ${x.findings.length > 1 ? `<details style="margin-top:8px"><summary class="small">Earlier findings (${x.findings.length - 1})</summary>${x.findings.slice(1).map(f => `<div style="border-top:1px solid var(--line);margin-top:8px;padding-top:8px">${findingHtml(f)}</div>`).join("")}</details>` : ""}</div>
+  <div class="card"><h2>Red events of this incident</h2><div class="desc">In time order. Each one raised the score based on the ones before it. Click "Explain" for the AI's reading of one event.</div>
+   <table><thead><tr><th>Time</th><th>Source</th><th>What</th><th>Most unusual</th><th class="n">Score</th><th></th></tr></thead><tbody>
+   ${ev.map(t => `<tr><td class="num small">${esc(t.at.slice(0, 16))}</td><td>${srcChip(t.module)}</td><td class="small">${esc(String(t.what).slice(0, 120))}</td><td class="small mut">${esc(t.most_unusual || "")}</td>
+     <td class="n small">${t.score_before ?? 0} → ${scoreBadge(t.score_after)}</td><td><button class="btn" onclick="explainEvent(this,'${esc(t.module)}','${esc(t.event_id)}')">Explain</button></td></tr>
+     <tr style="display:none"><td colspan="6" class="note"></td></tr>`).join("") || `<tr><td colspan="6" class="mut small">No red event.</td></tr>`}</tbody></table></div>
+  ${x.status === "open" ? `<div class="card"><h2>Close the incident</h2><div class="desc">Only you can close it. The evidence stays; it stops counting in the risk. New suspicious activity opens a new incident.</div>
+   <textarea id="inc-note" rows="2" style="width:100%;border:1px solid var(--line);border-radius:var(--r1);padding:8px;font:inherit;background:var(--surface);color:var(--ink)" placeholder="What did you find? (for example: checked with the employee, normal project work)"></textarea>
+   <button class="btn" style="margin-top:8px" onclick="_close()">Close the incident</button></div>` : ""}`;
+}
+
+// ============================================================== live activity (Data Agent events and their live scores)
+let LIVE_T = null, LIVE_U = "", LIVE_RED = false;
+const VERD = {alert: ["red event", "crit"], normal: ["normal", "good"], "not scored": ["not scored (no personal card)", ""]};
+const todayStr = () => new Date().toLocaleDateString("sv");     // YYYY-MM-DD, local time
+const waitKind = r => r.time.slice(0, 10) < todayStr() ? "night" : "waiting";
+function verdBadge(sc, r){ if(!sc) return waitKind(r) === "night" ? `<span class="mut small">earlier day: scored at the 00:30 night close</span>` : `<span class="mut small">waiting for the next live pass</span>`;
+  const [t, lv] = VERD[sc.verdict] || [sc.verdict, "warn"]; return `<span class="badge ${lv ? "lv-" + lv : ""}">${lv ? "<i></i>" : ""}${esc(t)}</span>` }
+function surpriseBar(sc){ if(!sc || sc.surprise == null) return `<span class="mut small">—</span>`;
+  const w = Math.min(100, sc.surprise / (sc.limit * 1.6) * 100), lim = Math.min(100, 1 / 1.6 * 100), red = sc.surprise >= sc.limit;
+  return `<div style="display:flex;align-items:center;gap:8px" title="Model score ${sc.surprise} · the employee's limit ${sc.limit}"><div class="bar" style="position:relative;width:90px">
+    <span style="width:${w}%;background:var(${red ? "--crit" : "--good"})"></span><b style="position:absolute;left:${lim}%;top:-2px;bottom:-2px;width:2px;background:var(--ink)"></b></div>
+    <span class="num small">${fmt(sc.surprise, 2)} / ${fmt(sc.limit, 2)}</span></div>` }
+const rarity = sc => sc && sc.risk != null && sc.risk < 1 ? `1 in ${fmt(Math.round(1 / (1 - sc.risk)))}` : sc && sc.risk === 1 ? "rarer than all" : "—";
+async function livePage(first = true){
+  const M = $("#main");
+  if(first){ M.innerHTML = `<div class="head"><h1>Live activity</h1></div>` + loading(8) }
+  if(M.querySelector(".note.open-ex")) { return }                 // an explanation is open: do not refresh under it
+  let L; try { L = await api(`/api/live?limit=200${LIVE_U ? `&user=${encodeURIComponent(LIVE_U)}` : ""}`) }
+  catch(e){ if(first) M.innerHTML = `<div class="head"><h1>Live activity</h1></div>` + errorState(e, "route()"); return }
+  if(location.hash !== "#/live") return;
+  const rows = L.rows.filter(r => !LIVE_RED || r.score?.verdict === "alert"), lv = L.live || {};
+  const n = k => L.rows.filter(r => (r.score?.verdict || waitKind(r)) === k).length;
+  window._liveU = v => { LIVE_U = v; livePage(false) }; window._liveRed = v => { LIVE_RED = v; livePage(false) };
+  M.innerHTML = `<div class="head"><div><h1>Live activity</h1><div class="sub">The events the Data Agent is collecting now, with the score the model gave them in the live pass (every ${lv.every_seconds || 60} s). Final scores come at the night close.</div></div></div>
+  <div class="tiles">
+   <div class="tile"><div class="l">Live scoring</div><div class="v" style="font-size:18px">${lv.running ? (lv.busy ? "scoring…" : "running") : "stopped"}</div><div class="d">last pass ${esc((lv.last || "—").slice(11, 19))} · next ${esc((lv.next || "—").slice(11, 19))}</div></div>
+   <div class="tile"><div class="l">Received today</div><div class="v">${fmt(L.received_today)}</div><div class="d">events from the Data Agent</div></div>
+   <div class="tile"><div class="l">Red events (shown)</div><div class="v">${n("alert")}</div><div class="d">above the employee's limit</div></div>
+   <div class="tile"><div class="l">Not scored yet</div><div class="v">${n("not scored") + n("waiting") + n("night")}</div><div class="d">${n("not scored")} no personal card · ${n("waiting")} next live pass · ${n("night")} earlier days (night close)</div></div>
   </div>
-  <div class="row">
-   <div class="card"><h2>Revisions</h2><table><thead><tr><th class="n">Rev.</th><th>Decided</th><th>Hypothesis</th><th class="n">Risk</th><th>Action</th></tr></thead><tbody>
-    ${K.revisions.map(v => `<tr><td class="n">${v.revision}</td><td class="num small">${esc(v.decided_at)}</td><td>${esc(HYP[v.hypothesis])}</td><td class="n">${fmt(v.risk, 1)}</td><td>${actBadge(v.action, v.status)}</td></tr>`).join("")}</tbody></table></div>
-   <div class="card"><h2>Audit log</h2><div class="desc">Append-only, hash-chained: ${K.audit_chain.ok ? "chain verified ✓" : `<b>chain broken at line ${K.audit_chain.broken_at}</b>`}</div>
-    <table><thead><tr><th>Time</th><th class="n">Rev.</th><th>Step</th><th>Hash</th></tr></thead><tbody>
-    ${K.audit.map(x => `<tr><td class="num small">${esc(x.wall)}</td><td class="n">${x.revision ?? ""}</td><td>${esc(x.step)}</td><td class="num small mut">${esc(x.hash)}</td></tr>`).join("")}</tbody></table></div>
-  </div>
-  <div class="card"><h2>Explanation</h2><div class="note">${esc(d.explanation || d.explanation_status)}</div></div>`;
-  if(a.expected_costs) costBars($("#c-cost"), a.expected_costs, a.chosen);
+  <div class="card"><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
+    <label class="small">Employee <select onchange="_liveU(this.value)" style="font:inherit;padding:3px 6px;border:1px solid var(--line);border-radius:var(--r1);background:var(--surface);color:var(--ink)">
+      <option value="">all</option>${L.users.map(u => `<option ${u === LIVE_U ? "selected" : ""}>${esc(u)}</option>`).join("")}</select></label>
+    <label class="toggle"><input type="checkbox" ${LIVE_RED ? "checked" : ""} onchange="_liveRed(this.checked)"> only red events</label>
+    <span class="small mut" style="margin-left:auto">${rows.length} shown · refreshes every 15 s</span></div>
+   ${rows.length ? `<div style="overflow-x:auto"><table><thead><tr><th>Received</th><th>Time</th><th>Employee</th><th>Source</th><th>What happened</th><th>Model score / limit</th><th class="n">Rarity</th><th>Verdict</th><th>Most unusual</th><th></th></tr></thead><tbody>
+    ${rows.map(r => { const sc = r.score; return `<tr${sc?.verdict === "alert" ? ` style="background:color-mix(in srgb, var(--crit) 7%, transparent)"` : ""}>
+      <td class="num small">${esc(r.received)}</td><td class="num small">${esc(r.time.slice(5, 16))}</td><td><a href="#/user/${encodeURIComponent(r.user)}"><b>${esc(r.user)}</b></a></td>
+      <td>${sc ? srcChip(sc.module) : esc(r.source)}</td><td class="small">${esc(String(r.what).slice(0, 110))}${sc && sc.what !== r.what ? `<div class="mut">scored as: ${esc(String(sc.what).slice(0, 90))}</div>` : ""}</td>
+      <td>${surpriseBar(sc)}</td><td class="n small">${rarity(sc)}</td><td>${verdBadge(sc, r)}</td><td class="small mut">${esc(sc?.top_meaning || "")}</td>
+      <td>${sc?.verdict === "alert" ? `<button class="btn" onclick="this.closest('tr').nextElementSibling.querySelector('td').classList.add('open-ex');explainEvent(this,'${esc(sc.module)}','${esc(sc.event_id)}')">Explain</button>` : ""}</td></tr>
+      <tr style="display:none"><td colspan="10" class="note"></td></tr>` }).join("")}</tbody></table></div>`
+    : empty("No event here yet", "Start the Data Agent: <code>python -m shared.run_agents --config config.json</code>")}
+   <div class="small mut" style="margin-top:8px">The bar shows the model's score for the event; the black mark is the employee's own limit (personal card). Above it = red event. Rarity: how rare this score is among the model's normal training events of that source.</div></div>`;
 }
 
 // ============================================================== router
 function route(){
+  clearInterval(LIVE_T);
+  if(location.hash === "#/live"){ livePage(true); LIVE_T = setInterval(() => livePage(false), 15000) }
   hideTip();
   const h = location.hash.slice(1) || "/", [, page, arg] = h.split("/");
-  document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("on", a.dataset.r === (page || "overview") || (page === "user" && a.dataset.r === "overview") || (page === "case" && a.dataset.r === "cases")));
+  document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("on", a.dataset.r === (page || "overview") || (page === "user" && a.dataset.r === "overview") || (page === "incident" && a.dataset.r === "incidents")));
+  if(page === "live") return;
+  if(page === "incidents") return incidentsPage();
+  if(page === "incident" && arg) return incidentPage(decodeURIComponent(arg));
   if(page === "user" && arg) return userPage(decodeURIComponent(arg));
-  if(page === "cases") return casesPage();
-  if(page === "case" && arg) return casePage(decodeURIComponent(arg));
   if(page === "compare") return comparePage();
   return overview();
 }
 let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(route, 200) });
 addEventListener("hashchange", route);
 setTheme(localStorage.getItem("theme") || "auto");
+navIncidents(); setInterval(navIncidents, 30000);
 </script>
 </body></html>

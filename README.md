@@ -3,7 +3,7 @@
 CYBERIA watches what employees do on their computers and finds behaviour that is unusual **for that person**.
 
 ```
-Data Agent  ->  Preprocessing  ->  Fusion Model (model.pt)  ->  Behavior Agent  ->  Risk & Decision Agent
+Data Agent  ->  Preprocessing  ->  Fusion Model (model.pt)  ->  Behavior Agent  ->  (Decision Agent: removed for now)
  collects        same as the        how unexpected is           personal cards,      decides what to do
  events          training           each event?                 risk score 0-100,    with a case: context,
                  notebooks                                      behaviour score,     hypothesis, risk,
@@ -134,15 +134,18 @@ What it does:
    model's event scores in `risk.db` (`ba_daily`, `ba_periods`). It looks at behaviour **over time**: how long, how far
    above the employee's own baseline (CUSUM drift), how many scenario stages in order (access → preparation →
    collection → exfiltration) and how many sources. A drift that reaches the alarm line opens a **suspicious period**;
-   every new or changed period writes a **Behavior Agent report** (`ba_reports`), the trigger of the Decision Agent.
+   every new or changed period writes a **Behavior Agent report** (`ba_reports`), kept for a future Decision Agent.
    Which simulated attacks each score finds, and how early: `reports/behavior/SCORE_COMPARISON.md`.
 8. **SOC dashboard** (`cyberia/dashboard/`, http://127.0.0.1:8050):
-   * Overview: employees ranked by risk, open suspicious periods, red events per day by source, flags per day.
+   * Overview: employees ranked by the Behavior Agent score, open incidents and suspicious periods, red events per day
+     by source, flags per day.
    * Employee page: one timeline with both scores and the events of the 5 sources, the suspicious period, the scenario
-     stages, the decision and evidence cards (the responsible feature, observed vs expected).
+     stages, the open incidents and evidence cards (the responsible feature, observed vs expected).
    * Model vs Behavior: where the two scores agree, and where only one flags.
-   * Decisions: the Decision Agent's case queue and each case's steps, revisions and audit log.
-   * Classic view (`/classic`): live feed, incident pages with the AI findings and the **Excel export**.
+   * Live activity: the events the Data Agent is collecting now, with their live scores (refreshes every 15 s).
+   * Incidents: the risk engine's incidents. Each incident page shows the risk score, why it opened,
+     what the AI found ("Ask the AI"), its red events ("Explain" = the AI's reading of one event), the **Excel export**,
+     and the form to close it (only the admin closes an incident).
 
 Data: `data/pipeline/unified/` (scores, `cards.json`, `risk.db`, live scores).
 
@@ -152,25 +155,12 @@ Results on the simulated employees: OMAR (slow night hoarding) reached 92-97, an
 
 ---
 
-## 5. Risk & Decision Agent (`decision_agent/`, steps 1-5 built)
+## 5. Decision Agent (removed for now)
 
-Event-driven: each new Behavior Agent report is handled once (after every live pass and after the night close).
-1. **Intake**: one case per employee and suspicious period; a new report on the same period is a new revision.
-2. **Context**: role, privilege, data sensitivity (`config/employees_context.yaml`), past verdicts, Phish360 results
-   (`data/context/phish360.csv`). Missing = **unknown, never safe** (counted as the highest level).
-3. **Hypothesis**, decided by code: insider, compromised account, phishing victim, legitimate change, insufficient data.
-4. **Risk** = calibrated probability × impact + urgency. The probability is fitted on labelled cases (analyst verdicts;
-   simulation labels to start): no hand-written threshold.
-5. **Action** = lowest expected cost (monitor, ticket, notify analyst, reversible containment, strong containment)
-   within SOC capacity. Strong containment is always `pending_approval`.
-
-Output: a decision JSON per revision (`data/pipeline/<dataset>/decisions/outbox/`, for the Response Agent), the dashboard
-(`decision.db`) and a hash-chained audit log. Not built yet: 6 (LLM explanation + validator) and 8 (the dashboard
-form for analyst verdicts; `record_feedback()` already stores them and the calibration uses them).
-
-**The only numbers are business inputs** in `config/decision.yaml` (impact per data sensitivity, privilege multiplier,
-action costs, SOC capacity). They are all **"to fill"**. Until they are filled, the demo values of
-`config/decision.demo.yaml` are used and every decision says `demo placeholders`.
+A first Decision Agent (statistics, no LLM) was built and then **removed on 2026-12-21**, to be redone later. It is in
+the git history (commit `f211fcd`, folder `decision_agent/` and `config/decision*.yaml`), and its last data is in
+`data/backups/decision_agent_removed_2026-12-21/`. The Behavior Agent still writes one report per new or changed
+suspicious period (`ba_reports` in `risk.db`): that is where a new Decision Agent plugs in.
 
 ---
 
@@ -182,10 +172,8 @@ python -m cyberia.pipeline evaluate                 # compare with the simulatio
 python -m cyberia.behavior_agent.service --once     # one pass, then stop
 python -m cyberia.dashboard                         # dashboard only
 python -m cyberia.risk.engine --rebuild             # rebuild risk.db from all scores
-python -m cyberia.behavior_agent.behavior_score --decide   # Behavior Agent score + periods, then the Decision Agent
+python -m cyberia.behavior_agent.behavior_score    # Behavior Agent score + suspicious periods + reports
 python -m cyberia.behavior_agent.score_compare      # model vs Behavior Agent on the simulated attacks (report)
-python -m decision_agent.calibration --bootstrap-simulation   # label the simulated periods (calibration start)
-python -m decision_agent.agent                      # handle new Behavior Agent reports (--rebuild: decide all again)
 python -m cyberia.health                            # are all sources arriving?
 python -m pytest tests -q
 ```

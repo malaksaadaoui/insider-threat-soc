@@ -45,7 +45,7 @@ def client():
 
 def test_soc_api(client):
     o = client.get("/api/soc/overview").json()
-    assert {"employees", "alerts_per_day", "open_periods", "cases"} <= set(o)
+    assert {"employees", "alerts_per_day", "open_periods"} <= set(o) and "cases" not in o
     days = o["alerts_per_day"]["days"]
     assert all(len(v) == len(days) for v in o["alerts_per_day"]["by_source"].values())
     u = o["employees"][0]["user"]
@@ -55,9 +55,7 @@ def test_soc_api(client):
     assert client.get("/api/soc/user/NOBODY-AT-ALL").status_code == 404
     cmp_ = client.get("/api/soc/compare").json()
     assert {"agreement", "users"} <= set(cmp_)
-    cases = client.get("/api/soc/cases").json()["cases"]
-    if cases:
-        k = client.get(f"/api/soc/case/{cases[0]['case_id']}").json()
-        assert k["audit_chain"]["ok"] and k["latest"]["case_id"] == cases[0]["case_id"]
-    assert client.get("/api/soc/case/CASE-NONE").status_code == 404
-    assert client.get("/").status_code == 200 and client.get("/classic").status_code == 200
+    assert client.get("/api/soc/cases").status_code == 404        # the Decision Agent is removed for now
+    assert client.get("/").status_code == 200 and client.get("/classic").status_code == 404
+    html = client.get("/").text   # incident pages moved from the removed classic view into the SOC view
+    assert all(k in html for k in ("incidentPage", "/excel", "/investigate", "/resolve", "/explain", "/api/live"))

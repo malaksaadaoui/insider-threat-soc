@@ -97,12 +97,7 @@ def create_app(dataset: str = "unified") -> FastAPI:
     def index():
         return FileResponse(STATIC / "index.html", headers={"Cache-Control": "no-store"})
 
-    @app.get("/classic")
-    def classic():
-        """The previous dashboard: live feed, event explorer, incident pages (AI investigation, Excel export, close)."""
-        return FileResponse(STATIC / "classic.html", headers={"Cache-Control": "no-store"})
-
-    # ---- SOC view (static/index.html): overview, employee case page, score comparison, decisions
+    # ---- SOC view (static/index.html): overview, employee page, score comparison, incidents, live activity
     @app.get("/api/soc/overview")
     def soc_overview():
         return JSONResponse(guard(soc.overview))
@@ -114,14 +109,6 @@ def create_app(dataset: str = "unified") -> FastAPI:
     @app.get("/api/soc/compare")
     def soc_compare():
         return JSONResponse(guard(soc.compare))
-
-    @app.get("/api/soc/cases")
-    def soc_cases():
-        return JSONResponse(guard(soc.cases))
-
-    @app.get("/api/soc/case/{cid}")
-    def soc_case(cid: str):
-        return JSONResponse(guard(soc.case, cid))
 
     @app.get("/api/overview")
     def overview():

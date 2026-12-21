@@ -160,18 +160,6 @@ def markdown(res: dict, meta: dict) -> str:
         L.append(f"| {k} | {v['both']} | {v['model only']} | {v['behavior only']} | {v['neither']} |")
     ag = res["agreement"]
     fpm, fpb = res["false_flags"]["model"], res["false_flags"]["behavior"]
-    cal = res.get("calibration_check")
-    if cal:
-        L += ["", "## Decision Agent: is the probability mapping informative? (leave-one-out)", "",
-              "Each Behavior Agent period of a simulated employee is labelled threat / benign (it overlaps an attack episode "
-              "or not). The probability of each period is computed by the Decision Agent's mapping fitted on the OTHER "
-              "periods only (decision_agent/calibration.py).", "",
-              "| Period | Truth | Probability (LOO) | Stages in order | Exfiltration events |", "|---|---|---|---|---|"]
-        for c in cal["rows"]:
-            L.append(f"| {c['period_id']} | {'threat' if c['label'] else 'benign'} | {c['p'] if c['p'] is not None else 'unknown'} | "
-                     f"{c['stages_in_order']} | {c['exfiltration']} |")
-        L += ["", f"Leave-one-out AUC of the probability: **{cal['auc']}** on {cal['n']} periods "
-              f"(0.5 = no better than chance). {cal['reading']}"]
     L += ["", "## Reading (computed from the tables above)", "",
           f"* The two flags rarely fall on the same day: {ag['attack days']['both']} attack days and {ag['normal days']['both']} "
           f"normal days have both. The model reacts to one very rare event; the Behavior Agent to evidence that keeps coming "
@@ -185,8 +173,7 @@ def markdown(res: dict, meta: dict) -> str:
           f"* The risk engine (reference) {('uses the calibrated policy' if meta.get('risk_policy_calibrated') else 'runs on its DEFAULT policy (no risk_policy.json calibrated for this dataset)')}: "
           f"it combines a sudden condition with its own slow clock and flags {det['risk_engine']}/{n} episodes, at "
           f"{res['false_flags']['risk_engine']['per_employee_30_days']} false flag days per employee per 30 days.",
-          "* Neither score decides anything: the Risk & Decision Agent (decision_agent/) weighs both with the context and "
-          "the cost of each action.", "",
+          "* Neither score decides anything: they flag; a human (or a future Decision Agent) decides.", "",
           "## Open issues", "",
           "* 8 simulated episodes are too few for rates with useful confidence intervals; re-run on real data and on a larger "
           "simulated population (`cyberia/simulate/population.py`).",
@@ -197,44 +184,10 @@ def markdown(res: dict, meta: dict) -> str:
     return "\n".join(L)
 
 
-def calibration_check(dataset: str, eps: list[dict], sim_users: set[str]) -> dict | None:
-    """Leave-one-out probability of every simulated period, with the Decision Agent's own mapping."""
-    from decision_agent import calibration
-    con = sqlite3.connect(f"file:{store.path(dataset)}?mode=ro", uri=True)
-    try:
-        pers = [json.loads(r[0]) for r in con.execute("SELECT body FROM ba_periods")]
-    finally:
-        con.close()
-    rows = []
-    for p in pers:
-        if p["user"] not in sim_users:
-            continue
-        hit = any(e["user"] == p["user"] and e["start"] <= p["end"] and e["end"] >= p["start"] for e in eps)
-        rows.append({"period_id": p["period_id"], "label": int(hit), "x": calibration.features(p), "source": "simulation", "_p": p})
-    if not rows:
-        return None
-    out = []
-    for r in rows:
-        pr = calibration.probability(rows, r["_p"])
-        out.append({"period_id": r["period_id"], "label": r["label"], "p": pr["p"], "stages_in_order": r["_p"]["stages_in_order"],
-                    "exfiltration": next((s["evidence"] for s in r["_p"]["stages"] if s["stage"] == "exfiltration"), 0)})
-    sc = [(o["p"], o["label"]) for o in out if o["p"] is not None]
-    pos = [p for p, y in sc if y]; neg = [p for p, y in sc if not y]
-    auc = round(sum((a > b) + 0.5 * (a == b) for a in pos for b in neg) / (len(pos) * len(neg)), 3) if pos and neg else None
-    reading = ("With this few labelled periods the mapping does not separate threats from benign periods: its "
-               "probabilities should not be trusted until analysts' verdicts on real cases are added (step 8)."
-               if auc is None or auc < 0.7 else "The mapping separates the labelled periods, on very few cases.")
-    return {"rows": sorted(out, key=lambda o: o["period_id"]), "auc": auc, "n": len(out), "reading": reading}
-
-
 def run(dataset: str = "unified", out_dir: Path | None = None) -> dict:
     eps, users = episodes(dataset)
     d = daily(dataset)
     res = compare(d, eps, users)
-    try:
-        res["calibration_check"] = calibration_check(dataset, eps, users)
-    except Exception as e:                       # the comparison of the scores does not depend on the Decision Agent
-        res["calibration_check"] = None; print("calibration check skipped:", e)
     from cyberia.risk import policy
     meta = {"generated": datetime.now().isoformat(timespec="seconds"), "dataset": dataset, "through": d["day"].max() if len(d) else None,
             "risk_policy_calibrated": bool(policy.load(dataset).get("calibrated"))}

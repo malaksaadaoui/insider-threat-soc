@@ -20,17 +20,16 @@ How the parts fit, where each one writes, and the rules each one keeps. For setu
                                                                        risk.db: ba_daily, ba_periods, ba_reports
                                                                                          |  one report per new or
                                                                                          |  changed suspicious period
-                                                   decision_agent/agent.py               v
-                                                                       decision.db: cases, decisions, audit_log, ...
-                                                                       decisions/outbox/<case>-r<rev>.json
-                                                                                         |
-                                                   cyberia/dashboard (FastAPI + one-page UI)    Response Agent (to do)
+                                                                                         v
+                                                   Decision Agent (removed for now)   ->   Response Agent (to do)
+
+                                                   cyberia/dashboard (FastAPI + one-page UI): reads risk.db, scores
 ```
 
 The trigger is **event-driven**. After each risk-engine update (`service.py` live pass, and `pipeline.run` step 8
-after the night replay), `behavior_score.update_and_decide()` recomputes the Behavior Agent score. Each new or
-materially changed suspicious period writes a report, and `decision_agent.agent.process_pending()` handles each new
-report once.
+after the night replay), `behavior_score.update_safely()` recomputes the Behavior Agent score. Each new or materially
+changed suspicious period writes a report (`ba_reports`), kept for a Decision Agent (removed on 2026-12-21, to be
+redone; the first version is in git commit `f211fcd`).
 
 ## 2. Components
 
@@ -43,8 +42,8 @@ report once.
 | Risk engine | `cyberia/risk/` | `risk.db` | contribution = log rarity × reliability, linked events once, two clocks, triggers A/B/C, incident at 90 |
 | LLM investigation | `cyberia/behavior_agent/investigate.py` | `risk.db` findings | explains only; code checks every claim |
 | **Behavior Agent score** | `cyberia/behavior_agent/behavior_score.py` | `risk.db` ba_daily, ba_periods, ba_reports | CUSUM against own baseline, stages, sources; textbook constants |
-| **Risk & Decision Agent** | `decision_agent/` | `decision.db`, `decisions/outbox/` | calibrated probability, business inputs of `config/decision.yaml` |
-| **SOC dashboard** | `cyberia/dashboard/soc.py`, `static/index.html` | nothing (read-only) | displays; the old UI stays at `/classic` |
+| Decision Agent | removed for now | — | — |
+| **SOC dashboard** | `cyberia/dashboard/soc.py`, `static/index.html` | nothing (read-only) | displays (the old `/classic` page was removed: its incident pages moved into this view) |
 
 All stores are per dataset: `data/pipeline/<dataset>/` (`unified` = real + simulated employees in one population).
 
@@ -78,26 +77,12 @@ flagged; they never create evidence.
 The comparison on simulated attacks is in `reports/behavior/SCORE_COMPARISON.md`
 (`python -m cyberia.behavior_agent.score_compare`).
 
-## 4. Risk & Decision Agent
+## 4. Decision Agent (removed for now)
 
-| Step | Module | Rule |
-|---|---|---|
-| 1 intake | `agent.py` | one case per employee and suspicious period (`CASE-<user>-<start>`); a new report means a new revision; overlapping risk-engine incidents are linked, not merged; a report whose period no longer exists is ignored |
-| 2 context | `context.py` | role, privilege, data sensitivity (`config/employees_context.yaml`), past verdicts, resolved-incident notes, Phish360 (`data/context/phish360.csv`, latest test), sources not collected, usual computers; **missing = unknown**, counted as the highest level |
-| 3 hypothesis | `hypothesis.py` | code, first match wins: insufficient data → phishing victim (failed Phish360 + access) → compromised account (starts with access on an unusual PC) → insider (data left) → legitimate change |
-| 4 risk | `calibration.py`, `risk.py` | p = ridge logistic on labelled periods (leave-one-out; one label per period, the analyst's wins over the simulation's); impact = sensitivity impact × privilege multiplier; urgency = p × impact × recency (half-life of the risk engine's short clock) × stage progress; risk = p × impact + urgency |
-| 5 action | `action.py` | argmin of cost + (1 − p) × disruption if benign + residual risk × risk, among the actions that fit today's free analyst minutes; unknown p or inputs → a human (notify analyst, else ticket), never monitor; strong containment is always `pending_approval` (enforced in code) |
-| 6 explanation | not built | the `explanation` field is null; an LLM text with a fact validator comes next |
-| 7 output | `agent.py`, `store.py` | decision JSON (`cyberia.decision/v1`) to the outbox, `decision.db`, one audit line per step, SHA-256 hash-chained (`verify_audit`) |
-| 8 feedback | `agent.record_feedback()` | stores the verdict and an analyst label that the calibration uses next time; no dashboard form yet |
-
-**Numbers.** There are no score thresholds anywhere. The only numbers are the business inputs in
-`config/decision.yaml`, and they are all "to fill". While `demo_placeholders_allowed: true`, the developer
-placeholders of `config/decision.demo.yaml` are used and every decision carries `config_status: demo placeholders`. In
-production, set it to false: missing inputs then send every case to a human.
-
-**Calibration start**: `python -m decision_agent.calibration --bootstrap-simulation` labels the simulated employees'
-periods (threat if a period overlaps an attack episode). Analyst verdicts replace these labels as they arrive.
+The first version (statistics, no LLM: fixed hypothesis checks, a probability fitted on labelled periods, the action
+with the lowest expected cost) was removed on 2026-12-21, to be redone later. Code: git commit `f211fcd`
+(`decision_agent/`, `config/decision*.yaml`, `tests/test_decision_agent.py`). Last data:
+`data/backups/decision_agent_removed_2026-12-21/`. It plugs in on the Behavior Agent reports (`ba_reports`).
 
 ## 5. SOC dashboard
 
@@ -105,17 +90,16 @@ periods (threat if a period overlaps an attack episode). Analyst verdicts replac
 
 | Page | Shows | API |
 |---|---|---|
-| Overview | employees ranked by decision risk (then Behavior Agent score), open suspicious periods, red events per day by source, employees flagged per day by each score | `/api/soc/overview` |
-| Employee | one time axis: Behavior Agent score (line), model score (daily peak), flag rows, the 5 source lanes (grey = ordinary, colour = red), the suspicious period band, optional ground truth; stages stepper; the decision of the period shown; evidence cards (responsible feature, observed vs expected) | `/api/soc/user/{u}?truth=` |
+| Overview | employees ranked by the Behavior Agent score (then the model score), open incidents and suspicious periods, red events per day by source, employees flagged per day by each score | `/api/soc/overview` |
+| Employee | one time axis: Behavior Agent score (line), model score (daily peak), flag rows, the 5 source lanes (grey = ordinary, colour = red), the suspicious period band, optional ground truth; stages stepper; open incidents; evidence cards (responsible feature, observed vs expected) | `/api/soc/user/{u}?truth=` |
 | Model vs Behavior | agreement tiles, per-employee flag strips, table | `/api/soc/compare` |
-| Decisions | case queue, then each case's steps 1–5, cost bars, revisions, audit log with chain check | `/api/soc/cases`, `/api/soc/case/{id}` |
-| Classic | the previous UI: live feed, incident pages, LLM findings, Excel export | `/classic` |
+| Live activity | the events the Data Agent is collecting now, with their live score against the employee's limit, rarity, verdict and the AI's explanation of a red event; filters; refresh every 15 s | `/api/live`, `/api/event/{m}/{id}/explain` |
+| Incidents | risk-engine incidents (open / closed / all); each incident: score, why it opened, AI findings (ask again), red events with the AI's explanation, Excel export, close form | `/api/incidents`, `/api/incident/{id}` (+ `/excel`, `/investigate`, `/resolve`), `/api/event/{m}/{id}/explain` |
 
 Design system: one stylesheet with tokens; light, dark and OS themes. Colour carries meaning only:
 - the 5 sources: fixed order, validated for colour-vision deficiency, always labelled;
 - the two scores: violet = Behavior Agent, brown = model;
-- action level: monitor good, ticket/notify warning, reversible serious, strong critical, always with an icon and a
-  label.
+- risk score: green under 45, orange 45–89, red from 90 (an incident), always with the number.
 
 Every view has loading, empty and error states. Screenshots are in `reports/dashboard_screenshots/`.
 
@@ -124,17 +108,10 @@ Every view has loading, empty and error states. Screenshots are in `reports/dash
 `python -m pytest tests -q`. The new parts are covered by:
 - `test_behavior_score.py`: stages, ordered chain, own-card rule, CUSUM period opens and closes, noise, causality,
   reports;
-- `test_decision_agent.py`: config status, context unknowns, hypothesis order, calibration, risk formula, action and
-  capacity, end to end (one case per period, revisions, stale reports, audit chain, outbox, feedback, approval);
 - `test_soc_dashboard.py`: observed vs expected, and the API on local pipeline results (skipped without them).
 
 ## 7. Known limits
 
 - 8 simulated attack episodes: too few for rates. The Behavior Agent score finds 4/8 and the model 3/8; the risk
   engine on its default policy finds 8/8 but with more false flags.
-- The probability mapping is not informative yet (leave-one-out AUC 0.1 on 9 periods). It waits for analyst verdicts.
-- The action ignores the hypothesis and the age of a closed period. Only p, impact, urgency and costs count, so a
-  "legitimate change" can still get containment when p × impact is high.
-- When SOC capacity is used up, the remaining cases can only get actions that take no analyst time (monitor). The
-  decision says which action it would have been.
-- Steps 6 and 8 (explanation validator, feedback form) and the Response Agent are not built.
+- The Decision Agent and the Response Agent are not built (the first Decision Agent was removed to be redone).

@@ -24,4 +24,4 @@ openai>=1.0            # NVIDIA endpoint (OpenAI-compatible)
 python-dotenv
 tzlocal
 openpyxl               # Excel export of an incident (dashboard)
-pyyaml                 # config/decision.yaml (Risk & Decision Agent)
+
