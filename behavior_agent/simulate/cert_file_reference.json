@@ -1,0 +1,110 @@
+{
+ "n_events": 2010799,
+ "n_users": 3180,
+ "period": [
+  "2010-01-02 07:19:41",
+  "2011-05-31 23:49:56"
+ ],
+ "activity": {
+  "File Copy": 0.3604,
+  "File Open": 0.3259,
+  "File Delete": 0.1891,
+  "File Write": 0.1246
+ },
+ "ext": {
+  "doc": 0.5748,
+  "pdf": 0.2342,
+  "zip": 0.0606,
+  "jpg": 0.0597,
+  "txt": 0.055,
+  "exe": 0.0158
+ },
+ "drive": {
+  "R:": 0.7729,
+  "C:": 0.2271
+ },
+ "path_depth": {
+  "1": 0.2852,
+  "2": 0.7148
+ },
+ "to_removable_media": 0.2904,
+ "from_removable_media": 0.4825,
+ "activity_x_removable": {
+  "File Copy": {
+   "to_removable_media": 0.4601,
+   "from_removable_media": 0.5399
+  },
+  "File Delete": {
+   "to_removable_media": 0.0,
+   "from_removable_media": 1.0
+  },
+  "File Open": {
+   "to_removable_media": 0.0,
+   "from_removable_media": 0.3032
+  },
+  "File Write": {
+   "to_removable_media": 1.0,
+   "from_removable_media": 0.0
+  }
+ },
+ "events_per_active_user_day": {
+  "count": 307879.0,
+  "mean": 6.53,
+  "std": 7.97,
+  "min": 1.0,
+  "10%": 1.0,
+  "25%": 1.0,
+  "50%": 3.0,
+  "75%": 8.0,
+  "90%": 23.0,
+  "max": 77.0
+ },
+ "active_file_days_fraction_per_user": {
+  "count": 3180.0,
+  "mean": 0.208,
+  "std": 0.213,
+  "min": 0.005,
+  "10%": 0.029,
+  "50%": 0.114,
+  "90%": 0.575,
+  "max": 1.0
+ },
+ "share_users_with_file_activity_note": "only users with at least one file event appear in file.csv",
+ "hour": {
+  "0": 0.0017,
+  "1": 0.0013,
+  "2": 0.001,
+  "3": 0.0011,
+  "4": 0.0012,
+  "5": 0.0012,
+  "6": 0.0022,
+  "7": 0.0224,
+  "8": 0.0931,
+  "9": 0.1134,
+  "10": 0.1009,
+  "11": 0.0894,
+  "12": 0.0883,
+  "13": 0.1026,
+  "14": 0.1152,
+  "15": 0.108,
+  "16": 0.0785,
+  "17": 0.0461,
+  "18": 0.0177,
+  "19": 0.0057,
+  "20": 0.002,
+  "21": 0.0021,
+  "22": 0.0024,
+  "23": 0.0025
+ },
+ "weekday_share": 0.952,
+ "pcs_per_user": {
+  "count": 3180.0,
+  "mean": 3.62,
+  "std": 34.92,
+  "min": 1.0,
+  "25%": 1.0,
+  "50%": 1.0,
+  "75%": 1.0,
+  "max": 562.0
+ }
+}

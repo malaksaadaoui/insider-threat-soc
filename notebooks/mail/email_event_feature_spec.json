@@ -1,0 +1,190 @@
+{
+  "module": "email",
+  "unit": "one row per email event (Send or View)",
+  "key_columns": [
+    "id",
+    "user",
+    "pc",
+    "timestamp"
+  ],
+  "order": "chronological by (timestamp, id)",
+  "features": [
+    "minute_sin",
+    "minute_cos",
+    "dow_sin",
+    "dow_cos",
+    "is_weekend",
+    "is_after_hours",
+    "is_send",
+    "n_recipients_log1p",
+    "n_external_log1p",
+    "external_ratio",
+    "has_external",
+    "n_ext_domains_log1p",
+    "n_bcc_log1p",
+    "has_bcc",
+    "n_attachments_log1p",
+    "has_attachment",
+    "size_log1p",
+    "is_large",
+    "n_novel_recipients_log1p",
+    "n_novel_external_log1p",
+    "has_novel_recipient",
+    "novel_ratio",
+    "gap_prev_log1p",
+    "has_prev_event",
+    "events_so_far_log1p",
+    "user_history_log1p",
+    "pc_changed_from_prev_event"
+  ],
+  "scaled_feature_names": [
+    "minute_sin",
+    "minute_cos",
+    "dow_sin",
+    "dow_cos",
+    "is_weekend",
+    "is_after_hours",
+    "is_send",
+    "n_recipients_log1p_scaled",
+    "n_external_log1p_scaled",
+    "external_ratio",
+    "has_external",
+    "n_ext_domains_log1p_scaled",
+    "n_bcc_log1p_scaled",
+    "has_bcc",
+    "n_attachments_log1p_scaled",
+    "has_attachment",
+    "size_log1p_scaled",
+    "is_large",
+    "n_novel_recipients_log1p_scaled",
+    "n_novel_external_log1p_scaled",
+    "has_novel_recipient",
+    "novel_ratio",
+    "gap_prev_log1p_scaled",
+    "has_prev_event",
+    "events_so_far_log1p_scaled",
+    "user_history_log1p_scaled",
+    "pc_changed_from_prev_event"
+  ],
+  "scale_cols": [
+    "n_recipients_log1p",
+    "n_external_log1p",
+    "n_ext_domains_log1p",
+    "n_bcc_log1p",
+    "n_attachments_log1p",
+    "size_log1p",
+    "n_novel_recipients_log1p",
+    "n_novel_external_log1p",
+    "gap_prev_log1p",
+    "events_so_far_log1p",
+    "user_history_log1p"
+  ],
+  "scaler_fit_block": "fit",
+  "scaler": {
+    "n_recipients_log1p": {
+      "mean": 1.0573280623208454,
+      "std": 0.46595392563799326
+    },
+    "n_external_log1p": {
+      "mean": 0.4107390231776666,
+      "std": 0.5729583645371408
+    },
+    "n_ext_domains_log1p": {
+      "mean": 0.39776630272145935,
+      "std": 0.5512534691214714
+    },
+    "n_bcc_log1p": {
+      "mean": 0.015198933897541138,
+      "std": 0.10345215006175926
+    },
+    "n_attachments_log1p": {
+      "mean": 0.22998168488911583,
+      "std": 0.4604567953204171
+    },
+    "size_log1p": {
+      "mean": 11.125327353993946,
+      "std": 1.6695938013525624
+    },
+    "n_novel_recipients_log1p": {
+      "mean": 0.21215066811643554,
+      "std": 0.3902102434592282
+    },
+    "n_novel_external_log1p": {
+      "mean": 0.08528536435017735,
+      "std": 0.26029668504748454
+    },
+    "gap_prev_log1p": {
+      "mean": 6.241823178279917,
+      "std": 2.8312036102559164
+    },
+    "events_so_far_log1p": {
+      "mean": 1.5072705984154813,
+      "std": 0.7881257674478382
+    },
+    "user_history_log1p": {
+      "mean": 6.2748266339042305,
+      "std": 1.1125020234292162
+    }
+  },
+  "valid_mask_for_scaling": {
+    "gap_prev_log1p": "has_prev_event"
+  },
+  "groups": {
+    "time": [
+      "minute_sin",
+      "minute_cos",
+      "dow_sin",
+      "dow_cos",
+      "is_weekend",
+      "is_after_hours"
+    ],
+    "direction": [
+      "is_send"
+    ],
+    "recipients": [
+      "n_recipients_log1p",
+      "n_external_log1p",
+      "external_ratio",
+      "has_external",
+      "n_ext_domains_log1p",
+      "n_bcc_log1p",
+      "has_bcc"
+    ],
+    "payload": [
+      "n_attachments_log1p",
+      "has_attachment",
+      "size_log1p",
+      "is_large"
+    ],
+    "novelty": [
+      "n_novel_recipients_log1p",
+      "n_novel_external_log1p",
+      "has_novel_recipient",
+      "novel_ratio"
+    ],
+    "rhythm": [
+      "gap_prev_log1p",
+      "has_prev_event",
+      "events_so_far_log1p",
+      "user_history_log1p",
+      "pc_changed_from_prev_event"
+    ]
+  },
+  "blocks": {
+    "fit": "2010-07-31",
+    "monitor": "2010-09-30",
+    "calib": "2010-10-31",
+    "val": "2011-01-31",
+    "test": "after val"
+  },
+  "causality": "each feature uses only the current email and earlier emails of the same user",
+  "internal_domain": "dtaa.com",
+  "large_email_bytes": 1000000,
+  "business_hours": [
+    8,
+    18
+  ],
+  "novelty_definition": "recipient address never seen before in any earlier email (Send or View) of the user, excluding the user own address; relative to the start of the CERT window",
+  "label_event": "evaluation only: 1 if the event id appears in r6.2 answer files, -1 if answers unavailable",
+  "n_events": 10994957
+}

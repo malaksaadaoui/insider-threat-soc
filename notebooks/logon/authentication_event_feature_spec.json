@@ -1,0 +1,140 @@
+{
+  "module": "authentication",
+  "unit": "event",
+  "causal": true,
+  "schema": [
+    "id",
+    "user",
+    "pc",
+    "timestamp",
+    "module",
+    "event_type",
+    "block"
+  ],
+  "features": [
+    "minute_sin",
+    "minute_cos",
+    "dow_sin",
+    "dow_cos",
+    "is_weekend",
+    "activity_Logon",
+    "logon_rank",
+    "logoff_rank_causal",
+    "is_new_user_pc_pair",
+    "pc_changed_from_prev_event",
+    "alert_ratio",
+    "is_unusual_time",
+    "gap_prev_log1p",
+    "has_prev_event",
+    "events_so_far_log1p",
+    "t_since_day_first_log1p",
+    "session_log1p",
+    "orphan_logoff",
+    "logon_while_open"
+  ],
+  "groups": {
+    "temps": [
+      "minute_sin",
+      "minute_cos",
+      "dow_sin",
+      "dow_cos",
+      "is_weekend"
+    ],
+    "activite": [
+      "activity_Logon",
+      "logon_rank",
+      "logoff_rank_causal"
+    ],
+    "pc": [
+      "is_new_user_pc_pair",
+      "pc_changed_from_prev_event"
+    ],
+    "heure_inhabituelle": [
+      "alert_ratio",
+      "is_unusual_time"
+    ],
+    "rythme": [
+      "gap_prev_log1p",
+      "has_prev_event",
+      "events_so_far_log1p",
+      "t_since_day_first_log1p"
+    ],
+    "session": [
+      "session_log1p",
+      "orphan_logoff",
+      "logon_while_open"
+    ]
+  },
+  "scaled_columns": [
+    "gap_prev_log1p",
+    "events_so_far_log1p",
+    "t_since_day_first_log1p",
+    "session_log1p"
+  ],
+  "scaler": {
+    "gap_prev_log1p": {
+      "mean": 10.226680755615234,
+      "std": 1.2634310722351074,
+      "method": "z-score",
+      "fit_period": "<= 2010-07-31",
+      "valid_rows": "has_prev_event == 1"
+    },
+    "events_so_far_log1p": {
+      "mean": 0.5582297444343567,
+      "std": 0.5405057072639465,
+      "method": "z-score",
+      "fit_period": "<= 2010-07-31",
+      "valid_rows": "toutes"
+    },
+    "t_since_day_first_log1p": {
+      "mean": 6.1496195793151855,
+      "std": 4.996086120605469,
+      "method": "z-score",
+      "fit_period": "<= 2010-07-31",
+      "valid_rows": "toutes"
+    },
+    "session_log1p": {
+      "mean": 9.823332786560059,
+      "std": 1.2368099689483643,
+      "method": "z-score",
+      "fit_period": "<= 2010-07-31",
+      "valid_rows": "session > 0"
+    }
+  },
+  "retrospective_columns_excluded": [
+    "logoff_rank",
+    "usual_logoff_minute",
+    "logoff_hour_robust_z",
+    "is_unusual_logoff_time",
+    "logoff_alert_ratio"
+  ],
+  "blocks": {
+    "fit": "<= 2010-07-31",
+    "monitor": "<= 2010-09-30",
+    "calib": "<= 2010-10-31",
+    "val": "<= 2011-01-31",
+    "test": "> 2011-01-31"
+  },
+  "n_events": 3530285,
+  "events_by_block": {
+    "fit": 1501650,
+    "monitor": 428382,
+    "calib": 208543,
+    "val": 595291,
+    "test": 796419
+  },
+  "alert_thresholds": {
+    "logon_by_rank": {
+      "1": 20.2376567709671,
+      "2": 6.295705992054817,
+      "3": 4.6312752024039465
+    },
+    "logoff_causal_by_rank": {
+      "1": 82.79761904761874,
+      "2": 50.71113523645102,
+      "3": 4.260909030860145
+    }
+  },
+  "label_join": "joindre les fichiers de réponses r6.2 sur la colonne id (CERT) ; jamais utilisés ici",
+  "note": "Détection dès l'événement : n'utiliser que `features` / X_event(_scaled). Les colonnes de retrospective_columns_excluded restent dans authentication_events.parquet pour l'audit uniquement."
+}

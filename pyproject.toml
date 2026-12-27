@@ -1,0 +1,36 @@
+[project]
+name = "soc"
+version = "0.1.0"
+description = "Multimodal deep learning system for insider threat detection"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    # server + export (any OS)
+    "pydantic>=2.5",
+    "fastapi>=0.141.1",
+    "uvicorn[standard]>=0.54.0",
+    "httpx>=0.27",
+    "pandas>=2.0,<3",          # pandas 3 makes exported arrays read-only and breaks the export step
+    "tzdata",                  # time zones on Windows
+    # Data Agent collectors (Windows only)
+    "pywin32; sys_platform == 'win32'",
+    "wmi; sys_platform == 'win32'",
+    "watchdog>=3.0",           # real-time file system monitoring
+    # agentic agent (LLM scenario generation; Ollama is a local install, no PyPI package)
+    "groq>=0.4.0",
+    # CYBERIA pipeline (preprocessing -> Fusion Model -> Behavior Agent)
+    "duckdb>=1.1",             # email / http preprocessing (same SQL as the training notebooks)
+    "numpy",
+    "scipy",
+    "pyarrow",
+    "torch==2.11.0",           # version used to train model.pt (2.6.0 fails on the model's mask+slice assignment)
+    "openai>=1.0",             # NVIDIA endpoint (OpenAI-compatible)
+    "python-dotenv",
+    "tzlocal",
+    "openpyxl",                # Excel export of an incident (dashboard)
+]
+
+[dependency-groups]
+dev = [
+    "pytest",
+]

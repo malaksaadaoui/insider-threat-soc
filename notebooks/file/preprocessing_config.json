@@ -1,0 +1,225 @@
+{
+ "pipeline": {
+  "input": "data/file.csv",
+  "model_data": "data\\processed\\file_model_data.npz",
+  "sequence_unit": "user_day",
+  "event_order": [
+   "user",
+   "timestamp",
+   "orig_row"
+  ],
+  "max_events_per_sequence": 77
+ },
+ "split": {
+  "rule": "chronological_calendar_date",
+  "last_days": {
+   "train": "2010-10-31",
+   "val": "2011-01-31"
+  },
+  "boundaries": [
+   {
+    "split": "train",
+    "first_day": "2010-01-02",
+    "last_day": "2010-10-31",
+    "events": 1229125,
+    "pct_events": 61.0,
+    "users": 3179,
+    "user_days": 187726
+   },
+   {
+    "split": "val",
+    "first_day": "2010-11-01",
+    "last_day": "2011-01-31",
+    "events": 342528,
+    "pct_events": 17.0,
+    "users": 2912,
+    "user_days": 52511
+   },
+   {
+    "split": "test",
+    "first_day": "2011-02-01",
+    "last_day": "2011-05-31",
+    "events": 443230,
+    "pct_events": 22.0,
+    "users": 2865,
+    "user_days": 68410
+   }
+  ]
+ },
+ "categorical_features": [
+  {
+   "column": 0,
+   "name": "activity_id",
+   "source": "activity",
+   "vocab_size": 6,
+   "pad_id": 0,
+   "unk_id": 1,
+   "pad": 0,
+   "unk": 1,
+   "fitted_on": "train split only",
+   "vocab": {
+    "file_copy": 2,
+    "file_delete": 3,
+    "file_open": 4,
+    "file_write": 5
+   }
+  },
+  {
+   "column": 1,
+   "name": "ext_id",
+   "source": "ext",
+   "vocab_size": 8,
+   "pad_id": 0,
+   "unk_id": 1,
+   "pad": 0,
+   "unk": 1,
+   "fitted_on": "train split only",
+   "vocab": {
+    "doc": 2,
+    "exe": 3,
+    "jpg": 4,
+    "pdf": 5,
+    "txt": 6,
+    "zip": 7
+   }
+  },
+  {
+   "column": 2,
+   "name": "path_shape_id",
+   "source": "path_shape",
+   "vocab_size": 5,
+   "pad_id": 0,
+   "unk_id": 1,
+   "pad": 0,
+   "unk": 1,
+   "fitted_on": "train split only",
+   "vocab": {
+    "FOLDER": 2,
+    "OWN_FOLDER": 3,
+    "ROOT": 4
+   }
+  }
+ ],
+ "numeric_features": [
+  {
+   "column": 0,
+   "name": "gap_prev_log1p",
+   "definition": "Seconds since the user's previous file event, including across midnight.",
+   "transform": "log1p_winsorised_zscore"
+  },
+  {
+   "column": 1,
+   "name": "events_so_far_log1p",
+   "definition": "Number of earlier file events by the user on the same calendar day.",
+   "transform": "log1p_winsorised_zscore"
+  },
+  {
+   "column": 2,
+   "name": "t_since_day_first_log1p",
+   "definition": "Seconds elapsed since the user's first file event of the day.",
+   "transform": "log1p_winsorised_zscore"
+  },
+  {
+   "column": 3,
+   "name": "hour_sin",
+   "definition": "Sine encoding of the time of day.",
+   "transform": "cyclic"
+  },
+  {
+   "column": 4,
+   "name": "hour_cos",
+   "definition": "Cosine encoding of the time of day.",
+   "transform": "cyclic"
+  },
+  {
+   "column": 5,
+   "name": "dow_sin",
+   "definition": "Sine encoding of the day of the week.",
+   "transform": "cyclic"
+  },
+  {
+   "column": 6,
+   "name": "dow_cos",
+   "definition": "Cosine encoding of the day of the week.",
+   "transform": "cyclic"
+  },
+  {
+   "column": 7,
+   "name": "to_removable_media",
+   "definition": "Raw flag indicating transfer to removable media.",
+   "transform": "binary"
+  },
+  {
+   "column": 8,
+   "name": "from_removable_media",
+   "definition": "Raw flag indicating transfer from removable media.",
+   "transform": "binary"
+  },
+  {
+   "column": 9,
+   "name": "has_previous_user_event",
+   "definition": "1 if the user has an earlier observed event; otherwise 0.",
+   "transform": "binary"
+  },
+  {
+   "column": 10,
+   "name": "is_new_pc_for_user",
+   "definition": "1 if this is the user's first observed use of this PC, 0 if previously used, and NA if the user has no earlier event.",
+   "transform": "binary"
+  },
+  {
+   "column": 11,
+   "name": "is_new_path_for_user",
+   "definition": "1 if this is the user's first observed use of this path, 0 if previously used, and NA if the user has no earlier event.",
+   "transform": "binary"
+  },
+  {
+   "column": 12,
+   "name": "pc_changed_from_prev_event",
+   "definition": "1 if the PC differs from the user's immediately previous event, 0 otherwise, and NA if there is no earlier event.",
+   "transform": "binary"
+  }
+ ],
+ "numeric_scaler": {
+  "winsor_quantiles": [
+   0.001,
+   0.999
+  ],
+  "fitted_on": "train split only",
+  "features": {
+   "gap_prev_log1p": {
+    "source": "gap_prev_s",
+    "lo": 0.0,
+    "hi": 15.335366132035457,
+    "mean": 5.908258324113297,
+    "std": 3.5092567006002153
+   },
+   "events_so_far_log1p": {
+    "source": "events_so_far_in_day",
+    "lo": 0.0,
+    "hi": 3.6888794541139363,
+    "mean": 1.7057522989729865,
+    "std": 1.031998679893114
+   },
+   "t_since_day_first_log1p": {
+    "source": "t_since_day_first_s",
+    "lo": 0.0,
+    "hi": 11.128629813576312,
+    "mean": 6.569463047524495,
+    "std": 3.6206430728981815
+   }
+  }
+ },
+ "pc_identity": "not encoded: new PCs are expected at inference; see is_new_pc_for_user / pc_changed_from_prev_event",
+ "missing_history": "First observed user event has no previous-event history; early history is left-censored.",
+ "content_used": false,
+ "arrays": {
+  "{split}_cat": "int16 [events, categorical_features]",
+  "{split}_num": "float32 [events, numeric_features]",
+  "{split}_ptr": "int64 [sequences+1]",
+  "{split}_orig_row": "int64 [events]",
+  "{split}_seq_id": "[sequences]",
+  "{split}_seq_user": "[sequences]",
+  "{split}_seq_date": "datetime64[D] [sequences]"
+ }
+}

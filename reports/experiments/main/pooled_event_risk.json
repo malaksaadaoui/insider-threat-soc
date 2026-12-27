@@ -1,0 +1,162 @@
+{
+ "cert|late|original": {
+  "action": {
+   "roc_surprise": 0.4689,
+   "pr_surprise": 0.0221,
+   "roc_event_risk": 0.4107,
+   "pr_event_risk": 0.02,
+   "base_rate": 0.02208,
+   "positives": 693,
+   "n": 31387
+  },
+  "cert": {
+   "roc_surprise": 0.4344,
+   "pr_surprise": 0.044,
+   "roc_event_risk": 0.4258,
+   "pr_event_risk": 0.0437,
+   "base_rate": 0.05175,
+   "positives": 1675,
+   "n": 32369
+  }
+ },
+ "cert|late|personal": {
+  "action": {
+   "roc_surprise": 0.5721,
+   "pr_surprise": 0.0271,
+   "roc_event_risk": 0.5027,
+   "pr_event_risk": 0.0239,
+   "base_rate": 0.02208,
+   "positives": 693,
+   "n": 31387
+  },
+  "cert": {
+   "roc_surprise": 0.5391,
+   "pr_surprise": 0.055,
+   "roc_event_risk": 0.525,
+   "pr_event_risk": 0.0546,
+   "base_rate": 0.05175,
+   "positives": 1675,
+   "n": 32369
+  }
+ },
+ "cert|early|original": {
+  "action": {
+   "roc_surprise": 0.4935,
+   "pr_surprise": 0.0241,
+   "roc_event_risk": 0.4396,
+   "pr_event_risk": 0.0216,
+   "base_rate": 0.02241,
+   "positives": 709,
+   "n": 31644
+  },
+  "cert": {
+   "roc_surprise": 0.4624,
+   "pr_surprise": 0.0476,
+   "roc_event_risk": 0.455,
+   "pr_event_risk": 0.0474,
+   "base_rate": 0.05142,
+   "positives": 1677,
+   "n": 32612
+  }
+ },
+ "cert|early|personal": {
+  "action": {
+   "roc_surprise": 0.6027,
+   "pr_surprise": 0.0305,
+   "roc_event_risk": 0.5391,
+   "pr_event_risk": 0.0265,
+   "base_rate": 0.02241,
+   "positives": 709,
+   "n": 31644
+  },
+  "cert": {
+   "roc_surprise": 0.5701,
+   "pr_surprise": 0.0604,
+   "roc_event_risk": 0.5582,
+   "pr_event_risk": 0.0598,
+   "base_rate": 0.05142,
+   "positives": 1677,
+   "n": 32612
+  }
+ },
+ "windows|late|original": {
+  "action": {
+   "roc_surprise": 0.7632,
+   "pr_surprise": 0.0632,
+   "roc_event_risk": 0.7079,
+   "pr_event_risk": 0.045,
+   "base_rate": 0.02242,
+   "positives": 696,
+   "n": 31041
+  },
+  "cert": {
+   "roc_surprise": 0.6888,
+   "pr_surprise": 0.1167,
+   "roc_event_risk": 0.6764,
+   "pr_event_risk": 0.0887,
+   "base_rate": 0.05207,
+   "positives": 1667,
+   "n": 32012
+  }
+ },
+ "windows|late|personal": {
+  "action": {
+   "roc_surprise": 0.7617,
+   "pr_surprise": 0.0562,
+   "roc_event_risk": 0.7246,
+   "pr_event_risk": 0.0484,
+   "base_rate": 0.02242,
+   "positives": 696,
+   "n": 31041
+  },
+  "cert": {
+   "roc_surprise": 0.6836,
+   "pr_surprise": 0.0981,
+   "roc_event_risk": 0.6933,
+   "pr_event_risk": 0.0926,
+   "base_rate": 0.05207,
+   "positives": 1667,
+   "n": 32012
+  }
+ },
+ "windows|early|original": {
+  "action": {
+   "roc_surprise": 0.7531,
+   "pr_surprise": 0.0595,
+   "roc_event_risk": 0.6956,
+   "pr_event_risk": 0.0415,
+   "base_rate": 0.02239,
+   "positives": 694,
+   "n": 31000
+  },
+  "cert": {
+   "roc_surprise": 0.697,
+   "pr_surprise": 0.1193,
+   "roc_event_risk": 0.682,
+   "pr_event_risk": 0.0905,
+   "base_rate": 0.05255,
+   "positives": 1681,
+   "n": 31987
+  }
+ },
+ "windows|early|personal": {
+  "action": {
+   "roc_surprise": 0.7733,
+   "pr_surprise": 0.0612,
+   "roc_event_risk": 0.7332,
+   "pr_event_risk": 0.0493,
+   "base_rate": 0.02239,
+   "positives": 694,
+   "n": 31000
+  },
+  "cert": {
+   "roc_surprise": 0.7027,
+   "pr_surprise": 0.1064,
+   "roc_event_risk": 0.7096,
+   "pr_event_risk": 0.0979,
+   "base_rate": 0.05255,
+   "positives": 1681,
+   "n": 31987
+  }
+ }
+}
