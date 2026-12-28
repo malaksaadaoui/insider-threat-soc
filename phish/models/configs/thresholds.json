@@ -1,0 +1,11 @@
+{
+  "_note": "This file is populated by the evaluation notebooks after training. Values below are defaults.",
+  "early_fusion": 0.5,
+  "late_fusion_all": 0.5,
+  "late_fusion_text_image": 0.5,
+  "late_fusion_text_metadata": 0.5,
+  "late_fusion_image_metadata": 0.5,
+  "late_fusion_text_only": 0.5,
+  "late_fusion_image_only": 0.5,
+  "late_fusion_metadata_only": 0.5
+}

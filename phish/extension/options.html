@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Phish360 — Settings</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 14px;
+      color: #1e293b;
+      background: #f8fafc;
+      margin: 0;
+      padding: 24px;
+      max-width: 600px;
+    }
+    h1 { font-size: 20px; margin-bottom: 4px; }
+    .subtitle { color: #64748b; font-size: 13px; margin-bottom: 24px; }
+    .section {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .section h2 {
+      font-size: 14px;
+      font-weight: 600;
+      margin: 0 0 12px;
+      color: #334155;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    label { display: block; margin-bottom: 8px; font-size: 13px; }
+    input[type="text"], input[type="number"], textarea, select {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 13px;
+      margin-top: 4px;
+      background: #f8fafc;
+    }
+    textarea { height: 90px; resize: vertical; }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 0;
+    }
+    .toggle { position: relative; width: 40px; height: 22px; }
+    .toggle input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer; inset: 0;
+      background: #cbd5e1; border-radius: 22px; transition: .2s;
+    }
+    .slider:before {
+      content: ""; position: absolute;
+      height: 16px; width: 16px; left: 3px; bottom: 3px;
+      background: #fff; border-radius: 50%; transition: .2s;
+    }
+    input:checked + .slider { background: #3b82f6; }
+    input:checked + .slider:before { transform: translateX(18px); }
+    .row { display: flex; gap: 10px; }
+    .row > * { flex: 1; }
+    .btn {
+      display: inline-block;
+      padding: 9px 20px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .btn-primary { background: #3b82f6; color: #fff; }
+    .btn-primary:hover { background: #2563eb; }
+    .btn-secondary { background: #e2e8f0; color: #334155; }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .footer-row { display: flex; gap: 10px; align-items: center; margin-top: 8px; }
+    #saveStatus { font-size: 13px; color: #16a34a; display: none; }
+    .help { font-size: 11px; color: #94a3b8; margin-top: 3px; }
+    .history-toolbar { display: flex; align-items: center; gap: 10px; margin: 10px 0 8px; }
+    .history-count { font-size: 11px; color: #94a3b8; }
+    .history-list {
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      max-height: 360px;
+      overflow-y: auto;
+      background: #fff;
+    }
+    .history-row {
+      display: grid;
+      grid-template-columns: 130px minmax(0, 1fr) 92px 64px 56px;
+      gap: 8px;
+      align-items: center;
+      padding: 7px 10px;
+      font-size: 12px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .history-row:last-child { border-bottom: none; }
+    .history-row.head {
+      position: sticky; top: 0;
+      background: #f8fafc;
+      font-size: 10px;
+      font-weight: 600;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .history-url { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #334155; }
+    .history-time { color: #94a3b8; font-size: 11px; }
+    .history-empty { padding: 14px; text-align: center; color: #94a3b8; font-size: 12px; }
+    .pill {
+      display: inline-block; padding: 1px 8px; border-radius: 10px;
+      font-size: 10px; font-weight: 600; text-align: center;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .pill.phishing   { background: #fee2e2; color: #b91c1c; }
+    .pill.legitimate { background: #dcfce7; color: #15803d; }
+    .pill.other      { background: #f1f5f9; color: #475569; }
+    .risk-high   { color: #ef4444; font-weight: 600; }
+    .risk-medium { color: #f97316; font-weight: 600; }
+    .risk-low    { color: #22c55e; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <h1>🎯 Phish360 Settings</h1>
+  <p class="subtitle">Configure monitoring behaviour. Changes take effect immediately.</p>
+
+  <!-- General -->
+  <div class="section">
+    <h2>General</h2>
+    <div class="toggle-row">
+      <span>Monitoring enabled</span>
+      <label class="toggle"><input type="checkbox" id="enabled" checked><span class="slider"></span></label>
+    </div>
+    <div class="toggle-row">
+      <span>Capture screenshots</span>
+      <label class="toggle"><input type="checkbox" id="captureScreenshots" checked><span class="slider"></span></label>
+    </div>
+    <p class="help">When disabled, the image modality is not used and screenshots are not taken.</p>
+  </div>
+
+  <!-- Alert threshold -->
+  <div class="section">
+    <h2>Detection Threshold</h2>
+    <label>
+      Phishing alert threshold: <strong id="thresholdLabel">0.50</strong>
+      <input type="range" id="alertThreshold" min="0" max="1" step="0.01" value="0.5"
+             style="width:100%; margin-top:6px;"
+             oninput="document.getElementById('thresholdLabel').textContent = parseFloat(this.value).toFixed(2)">
+    </label>
+    <p class="help">Analyses with phishing probability above this value trigger a warning badge and notification.</p>
+  </div>
+
+  <!-- Model -->
+  <div class="section">
+    <h2>Model</h2>
+    <label>
+      Preferred model
+      <select id="preferredModel">
+        <option value="auto">Auto (Late Fusion when all modalities available)</option>
+        <option value="early_fusion">Always Early Fusion</option>
+        <option value="late_fusion_all">Always Late Fusion (all)</option>
+        <option value="late_fusion_text_only">Text only</option>
+        <option value="late_fusion_image_only">Image only</option>
+        <option value="late_fusion_metadata_only">Metadata only</option>
+      </select>
+    </label>
+  </div>
+
+  <!-- Domain lists -->
+  <div class="section">
+    <h2>Domain Allowlists</h2>
+    <div class="row">
+      <label>
+        Monitored domains (one per line)
+        <textarea id="monitoredDomains" placeholder="Leave empty to monitor all domains&#10;example.com&#10;mybank.com"></textarea>
+      </label>
+      <label>
+        Excluded domains (one per line)
+        <textarea id="excludedDomains" placeholder="These are never analysed&#10;localhost&#10;127.0.0.1"></textarea>
+      </label>
+    </div>
+    <p class="help">
+      Monitored list: if non-empty, only listed domains are analysed.
+      Excluded list: these domains are always skipped.
+    </p>
+  </div>
+
+  <!-- Sensitive sites -->
+  <div class="section">
+    <h2>Sensitive Sites (never analysed)</h2>
+    <label>
+      Personal messaging &amp; work-related domains (one per line)
+      <textarea id="sensitiveDomains" style="height:160px;" placeholder="whatsapp.com&#10;slack.com"></textarea>
+    </label>
+    <p class="help">
+      These sites are skipped automatically — no screenshot, HTML, or URL is
+      sent for them. An entry also covers its subdomains
+      (e.g. <code>whatsapp.com</code> covers <code>web.whatsapp.com</code>).
+      Defaults cover personal messaging &amp; social, and work &amp; productivity.
+    </p>
+    <button class="btn btn-secondary" id="restoreSensitiveBtn" type="button">↺ Restore recommended list</button>
+  </div>
+
+  <!-- History -->
+  <div class="section">
+    <h2>History</h2>
+    <label>
+      Maximum history entries
+      <input type="number" id="maxHistory" value="100" min="10" max="5000">
+    </label>
+    <p class="help">Older entries are removed automatically.</p>
+
+    <div class="history-toolbar">
+      <button class="btn btn-secondary" id="refreshHistoryBtn" type="button">↻ Refresh</button>
+      <span class="history-count" id="historyCount"></span>
+    </div>
+    <div class="history-list" id="historyList"></div>
+  </div>
+
+  <!-- Save -->
+  <div class="footer-row">
+    <button class="btn btn-primary" id="saveBtn">💾 Save Settings</button>
+    <button class="btn btn-secondary" id="clearHistoryBtn">🗑️ Clear History</button>
+    <span id="saveStatus">✅ Saved</span>
+  </div>
+
+  <script type="module" src="options.js"></script>
+</body>
+</html>

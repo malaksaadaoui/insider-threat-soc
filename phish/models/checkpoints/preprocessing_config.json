@@ -1,0 +1,36 @@
+{
+  "url_max_chars": 256,
+  "html_max_chars": 1024,
+  "text_max_tokens": 512,
+  "image_size": [
+    224,
+    224
+  ],
+  "imagenet_mean": [
+    0.485,
+    0.456,
+    0.406
+  ],
+  "imagenet_std": [
+    0.229,
+    0.224,
+    0.225
+  ],
+  "metadata_feature_names": [
+    "url_length",
+    "has_https",
+    "n_dots",
+    "n_hyphens",
+    "n_slashes",
+    "n_digits",
+    "n_subdomains",
+    "url_entropy",
+    "has_ip",
+    "n_at_symbols",
+    "n_special_chars",
+    "has_port",
+    "path_depth",
+    "n_suspicious_keywords"
+  ],
+  "n_metadata_features": 14
+}

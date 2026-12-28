@@ -1,0 +1,524 @@
+[
+  {
+    "id": "a9ce0695-9c17-47bc-969b-9f06179bc604",
+    "url": "https://www.pinterest.com/homefeed/",
+    "domain": "pinterest.com",
+    "timestamp": "2026-12-10T11:49:14.326803Z",
+    "prediction": "legitimate",
+    "probability": 0.4048,
+    "calibrated_probability": 0.4048,
+    "risk_level": "low",
+    "model_used": "late_fusion_all",
+    "modalities_used": [
+      "metadata",
+      "text",
+      "image"
+    ],
+    "flagged": false,
+    "user_dismissed": false
+  },
+  {
+    "id": "d5c06f58-87ba-4467-9c6a-87d647cdfdf0",
+    "url": "https://signin.autodesk.com/?flowId=pS0hlwCCYk",
+    "domain": "autodesk.com",
+    "timestamp": "2026-12-09T17:20:32.175339Z",
+    "prediction": "phishing",
+    "probability": 0.9584,
+    "calibrated_probability": 0.9584,
+    "risk_level": "high",
+    "model_used": "late_fusion_all",
+    "modalities_used": [
+      "text",
+      "metadata",
+      "image"
+    ],
+    "flagged": true,
+    "user_dismissed": false
+  },
+  {
+    "id": "1ca98a11-dd44-4f60-9ef2-be74b5ec3a3a",
+    "url": "https://www.tinkercad.com/auth/shadowbox_register_fullscreen?next=%2F",
+    "domain": "tinkercad.com",
+    "timestamp": "2026-12-09T17:20:29.906340Z",
+    "prediction": "phishing",
+    "probability": 0.6953,
+    "calibrated_probability": 0.6953,
+    "risk_level": "medium",
+    "model_used": "late_fusion_all",
+    "modalities_used": [
+      "text",
+      "metadata",
+      "image"
+    ],
+    "flagged": true,
+    "user_dismissed": false
+  },
+  {
+    "id": "3acbc4bd-a686-438c-8d7e-5c5a4bd212d0",
+    "url": "https://www.tinkercad.com/join",
+    "domain": "tinkercad.com",
+    "timestamp": "2026-12-09T17:19:57.408836Z",
+    "prediction": "legitimate",
+    "probability": 0.3198,
+    "calibrated_probability": 0.3198,
+    "risk_level": "low",
+    "model_used": "late_fusion_all",
+    "modalities_used": [
+      "text",
+      "metadata",
+      "image"
+    ],
+    "flagged": false,
+    "user_dismissed": false
+  },
+  {
+    "id": "a2cd0dae-fd3c-4733-8b30-56ed6c8ac0b3",
+    "url": "https://www.tinkercad.com/",
+    "domain": "tinkercad.com",
+    "timestamp": "2026-12-09T17:19:50.988549Z",
+    "prediction": "legitimate",
+    "probability": 0.0399,
+    "calibrated_probability": 0.0399,
+    "risk_level": "low",
+    "model_used": "late_fusion_all",
+    "modalities_used": [
+      "text",
+      "metadata",
+      "image"
+    ],
+    "flagged": false,
+    "user_dismissed": false
+  },
+  {
+    "id": "75bf9ca5-82ec-4d88-8627-16686400bb48",
+    "url": "https://hdtoday.one/home/",
+    "domain": "hdtoday.one",
+    "timestamp": "2026-12-02T08:04:49.086418Z",
+    "prediction": "phishing",
+    "probability": 0.9815,
+    "calibrated_probability": 0.9815,
+    "risk_level": "high",
+    "model_used": "late_fusion_all",
+    "modalities_used": [
+      "image",
+      "text",
+      "metadata"
+    ],
+    "flagged": true,
+    "user_dismissed": false
+  },
+  {
+    "id": "65f92944-8d69-4a95-be9c-b334179e88de",
+    "url": "https://www.pinterest.com/homefeed/",
+    "domain": "pinterest.com",
+    "timestamp": "2026-12-02T08:01:56.079746Z",
+    "prediction": "legitimate",
+    "probability": 0.0184,
+    "calibrated_probability": 0.0184,
+    "risk_level": "low",
+    "model_used": "late_fusion_all",
+    "modalities_used": [
+      "metadata",
+      "text",
+      "image"
+    ],
+    "flagged": false,
+    "user_dismissed": false
+  },
+  {
+    "id": "e1d58614-32a4-4b90-aba3-6ea3ab456b88",
+    "url": "https://hdtoday.one/home/",
+    "domain": "hdtoday.one",
+    "timestamp": "2026-12-02T08:01:34.242488Z",
+    "prediction": "phishing",
+    "probability": 1.0,
+    "calibrated_probability": 0.9998,
+    "risk_level": "high",
+    "model_used": "early_fusion",
+    "modalities_used": [
+      "metadata",
+      "text",
+      "image"
+    ],
+    "flagged": true,
+    "user_dismissed": false
+  },
+  {
+    "id": "055e298d-2acb-41db-8a15-fcf0fd3819bf",
+    "url": "https://www.pinterest.com/homefeed/",
+    "domain": "pinterest.com",
+    "timestamp": "2026-12-02T07:57:49.042072Z",
+    "prediction": "legitimate",
+    "probability": 0.0,
+    "calibrated_probability": 0.0002,
+    "risk_level": "low",
+    "model_used": "early_fusion",
+    "modalities_used": [
+      "metadata",
+      "text",
+      "image"
+    ],
+    "flagged": false,
+    "user_dismissed": false
+  },
+  {
+    "id": "d61f7006-6474-412f-bfd7-f725301adc95",
+    "url": "http://localhost:8501/",
+    "domain": "localhost",
+    "timestamp": "2026-11-27T09:24:53.123387Z",
+    "prediction": "phishing",
+    "probability": 1.0,
+    "calibrated_probability": 0.9994,
+    "risk_level": "high",
+    "model_used": "early_fusion",
+    "modalities_used": [
+      "image",
+      "text",
+      "metadata"
+    ],
+    "flagged": true,
+    "user_dismissed": false
+  },
+  {
+    "id": "d40b9872-d04a-4536-b4b4-d53f7fcd34b5",
+    "url": "https://outlook.cloud.microsoft/mail/inbox/id/AAQkADgwMjVmN2I2LWNhM2ItNDlhZS1hODI5LWY3YjdjMzI3YjkzYwAQAC1J3gQyA3BJrjkV1n8v4yk%3D",
+    "domain": "cloud.microsoft",
+    "timestamp": "2026-11-27T09:23:56.983891Z",
+    "prediction": "phishing",
+    "probability": 1.0,
+    "calibrated_probability": 0.999,
+    "risk_level": "high",
+    "model_used": "early_fusion",
+    "modalities_used": [
+      "image",
+      "text",
+      "metadata"
+    ],
+    "flagged": true,
+    "user_dismissed": false
+  },
+  {
+    "id": "1444569b-58b6-4656-84ab-1f6df7a939f1",
+    "url": "https://outlook.cloud.microsoft/mail/",
+    "domain": "cloud.microsoft",
+    "timestamp": "2026-11-27T09:23:50.966271Z",
+    "prediction": "phishing",
+    "probability": 1.0,
+    "calibrated_probability": 0.9994,
+    "risk_level": "high",
+    "model_used": "early_fusion",
+    "modalities_used": [
+      "image",
+      "text",
+      "metadata"
+    ],
+    "flagged": true,
+    "user_dismissed": false
+  },
+  {
+    "id": "aaa02127-9f6d-4fd7-8e0c-2f076a3de0cf",
+    "url": "https://outlook.cloud.microsoft/groups/home",
+    "domain": "cloud.microsoft",
+    "timestamp": "2026-11-27T09:23:48.755672Z",
+    "prediction": "phishing",
+    "probability": 1.0,
+    "calibrated_probability": 0.9961,
+    "risk_level": "high",
+    "model_used": "early_fusion",
+    "modalities_used": [
+      "image",
+      "text",
+      "metadata"
+    ],
+    "flagged": true,
+    "user_dismissed": false
+  },
+  {
+    "id": "9df2c15c-11b2-44c1-8070-063d84adb75b",
+    "url": "https://outlook.cloud.microsoft/groups/",
+    "domain": "cloud.microsoft",
+    "timestamp": "2026-11-27T09:23:46.753649Z",
+    "prediction": "phishing",
+    "probability": 1.0,
+    "calibrated_probability": 0.9976,
+    "risk_level": "high",
+    "model_used": "early_fusion",
+    "modalities_used": [
+      "image",
+      "text",
+      "metadata"
+    ],
+    "flagged": true,
+    "user_dismissed": false
+  },
+  {
+    "id": "57d57f11-aca6-4788-8ca6-a6bf1d7c725e",
+    "url": "https://esprit.blackboard.com/ultra/courses/_31664_1/outline",
+    "domain": "blackboard.com",
+    "timestamp": "2026-11-27T09:22:28.611813Z",
+    "prediction": "phishing",
+    "probability": 0.9999,
+    "calibrated_probability": 0.9946,
+    "risk_level": "high",
+    "model_used": "early_fusion",
+    "modalities_used": [
+      "image",
+      "text",
+      "metadata"
+    ],
+    "flagged": true,
+    "user_dismissed": false
+  },
+  {
+    "id": "31bc4aab-2c36-4747-95ef-32def5ed7bd4",
+    "url": "https://esprit.blackboard.com/ultra/course",
+    "domain": "blackboard.com",
+    "timestamp": "2026-11-27T09:22:21.304619Z",
+    "prediction": "phishing",
+    "probability": 1.0,
+    "calibrated_probability": 0.9983,
+    "risk_level": "high",
+    "model_used": "early_fusion",
+    "modalities_used": [
+      "image",
+      "text",
+      "metadata"
+    ],
+    "flagged": true,
+    "user_dismissed": false
+  },
+  {
+    "id": "42955cf9-ea51-4aa2-b7ad-d7a6901f467b",
+    "url": "https://esprit.blackboard.com/?new_loc=%2Fultra%2Finstitution-page",
+    "domain": "blackboard.com",
+    "timestamp": "2026-11-27T09:22:11.795905Z",
+    "prediction": "phishing",
+    "probability": 1.0,
+    "calibrated_probability": 0.9962,
+    "risk_level": "high",
+    "model_used": "early_fusion",
+    "modalities_used": [
+      "image",
+      "text",
+      "metadata"
+    ],
+    "flagged": true,
+    "user_dismissed": false
+  },
+  {
+    "id": "103c6455-2d5f-4831-8038-8851b51d1991",
+    "url": "https://hdtoday.one/home/",
+    "domain": "hdtoday.one",
+    "timestamp": "2026-11-27T09:17:34.383606Z",
+    "prediction": "phishing",
+    "probability": 1.0,
+    "calibrated_probability": 0.9998,
+    "risk_level": "high",
+    "model_used": "early_fusion",
+    "modalities_used": [
+      "image",
+      "text",
+      "metadata"
+    ],
+    "flagged": true,
+    "user_dismissed": false
+  },
+  {
+    "id": "7f99c296-4508-4292-95a2-fe2f0c088222",
+    "url": "https://www.netcraft.com/blog/10-real-examples-of-phishing-websites-screenshots#1.-fake-netflix-login-pages-designed-to-steal-credentials",
+    "domain": "netcraft.com",
+    "timestamp": "2026-11-27T09:17:09.252753Z",
+    "prediction": "legitimate",
+    "probability": 0.0,
+    "calibrated_probability": 0.0002,
+    "risk_level": "low",
+    "model_used": "early_fusion",
+    "modalities_used": [
+      "image",
+      "text",
+      "metadata"
+    ],
+    "flagged": false,
+    "user_dismissed": false
+  },
+  {
+    "id": "2eb3d180-4b3f-43d0-bb71-a374129448a6",
+    "url": "https://www.netcraft.com/blog/10-real-examples-of-phishing-websites-screenshots#real-phishing-website-examples-at-a-glance",
+    "domain": "netcraft.com",
+    "timestamp": "2026-11-27T09:17:07.103429Z",
+    "prediction": "legitimate",
+    "probability": 0.0,
+    "calibrated_probability": 0.0002,
+    "risk_level": "low",
+    "model_used": "early_fusion",
+    "modalities_used": [
+      "image",
+      "text",
+      "metadata"
+    ],
+    "flagged": false,
+    "user_dismissed": false
+  },
+  {
+    "id": "5dd8c18e-9142-44e2-820a-eb7053d0d4bc",
+    "url": "https://www.netcraft.com/blog/10-real-examples-of-phishing-websites-screenshots",
+    "domain": "netcraft.com",
+    "timestamp": "2026-11-27T09:16:55.615293Z",
+    "prediction": "legitimate",
+    "probability": 0.0,
+    "calibrated_probability": 0.0002,
+    "risk_level": "low",
+    "model_used": "early_fusion",
+    "modalities_used": [
+      "image",
+      "text",
+      "metadata"
+    ],
+    "flagged": false,
+    "user_dismissed": false
+  },
+  {
+    "id": "a3c1d27d-ab6e-49c8-9970-873cf0cc97c8",
+    "url": "https://www.google.com/search?q=phishing+sites&oq=phishing+sites&gs_lcrp=EgZjaHJvbWUyBggAEEUYOTIKCAEQABiABBi0BzIHCAIQABiABDIHCAMQABiABDIHCAQQABiABDIHCAUQABiABDIHCAYQABiABDIICAcQABgWGB4yCAgIEAAYFhgeMggICRAAGBYYHtIBCDM3ODJqMGo3qAIAsAIA&sourceid=chrome&source=chrome.ob&ie=UTF-8",
+    "domain": "google.com",
+    "timestamp": "2026-11-27T09:16:50.748456Z",
+    "prediction": "legitimate",
+    "probability": 0.0,
+    "calibrated_probability": 0.001,
+    "risk_level": "low",
+    "model_used": "early_fusion",
+    "modalities_used": [
+      "image",
+      "text",
+      "metadata"
+    ],
+    "flagged": false,
+    "user_dismissed": false
+  },
+  {
+    "id": "f6010e79-add9-476f-874a-9d8ecd7b7b45",
+    "url": "https://grok.com/",
+    "domain": "grok.com",
+    "timestamp": "2026-11-27T09:14:44.477694Z",
+    "prediction": "legitimate",
+    "probability": 0.0012,
+    "calibrated_probability": 0.0277,
+    "risk_level": "low",
+    "model_used": "early_fusion",
+    "modalities_used": [
+      "image",
+      "text",
+      "metadata"
+    ],
+    "flagged": false,
+    "user_dismissed": false
+  },
+  {
+    "id": "8c55720d-eb40-49f8-aff1-b3560361b4e6",
+    "url": "http://localhost:8501/",
+    "domain": "localhost",
+    "timestamp": "2026-11-27T09:14:09.502922Z",
+    "prediction": "phishing",
+    "probability": 1.0,
+    "calibrated_probability": 0.9985,
+    "risk_level": "high",
+    "model_used": "early_fusion",
+    "modalities_used": [
+      "image",
+      "text",
+      "metadata"
+    ],
+    "flagged": true,
+    "user_dismissed": false
+  },
+  {
+    "id": "f0ece2ec-795c-4c1b-bffe-138e5d4e1d2f",
+    "url": "about:blank",
+    "domain": "about",
+    "timestamp": "2026-11-26T18:55:36.954487Z",
+    "prediction": "legitimate",
+    "probability": 0.0,
+    "calibrated_probability": 0.0002,
+    "risk_level": "low",
+    "model_used": "early_fusion",
+    "modalities_used": [
+      "image",
+      "text",
+      "metadata"
+    ],
+    "flagged": false,
+    "user_dismissed": false
+  },
+  {
+    "id": "a1e81a44-4c41-4d5e-809f-9ee6e645983c",
+    "url": "about:blank",
+    "domain": "about",
+    "timestamp": "2026-11-26T18:51:45.907883Z",
+    "prediction": "legitimate",
+    "probability": 0.0,
+    "calibrated_probability": 0.0002,
+    "risk_level": "low",
+    "model_used": "early_fusion",
+    "modalities_used": [
+      "image",
+      "text",
+      "metadata"
+    ],
+    "flagged": false,
+    "user_dismissed": false
+  },
+  {
+    "id": "39a606cd-9c8d-45da-a17f-0185ebc3d4f7",
+    "url": "https://www.pinterest.com/homefeed/",
+    "domain": "pinterest.com",
+    "timestamp": "2026-11-26T10:45:15.527966Z",
+    "prediction": "legitimate",
+    "probability": 0.0,
+    "calibrated_probability": 0.0002,
+    "risk_level": "low",
+    "model_used": "early_fusion",
+    "modalities_used": [
+      "text",
+      "metadata",
+      "image"
+    ],
+    "flagged": false,
+    "user_dismissed": false
+  },
+  {
+    "id": "2bbd22f1-ac51-4929-ab5d-2240a3c40cfa",
+    "url": "https://github.com/dashboard",
+    "domain": "github.com",
+    "timestamp": "2026-11-25T14:02:22.089284Z",
+    "prediction": "legitimate",
+    "probability": 0.0,
+    "calibrated_probability": 0.0009,
+    "risk_level": "low",
+    "model_used": "early_fusion",
+    "modalities_used": [
+      "metadata",
+      "image",
+      "text"
+    ],
+    "flagged": false,
+    "user_dismissed": false
+  },
+  {
+    "id": "d455365f-bd50-42a4-bf44-e3659b7802d9",
+    "url": "https://www.kaggle.com/code/walaoueslati/http-events-causal-pipeline-http-events-causal/edit",
+    "domain": "kaggle.com",
+    "timestamp": "2026-11-25T09:26:27.678540Z",
+    "prediction": "legitimate",
+    "probability": 0.0,
+    "calibrated_probability": 0.0002,
+    "risk_level": "low",
+    "model_used": "early_fusion",
+    "modalities_used": [
+      "metadata",
+      "image",
+      "text"
+    ],
+    "flagged": false,
+    "user_dismissed": false
+  }
+]

@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Phish360</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      width: 360px;
+      min-height: 200px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 13px;
+      color: #1e293b;
+      background: #f8fafc;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .header h1 { font-size: 16px; font-weight: 700; }
+    .header .version { font-size: 10px; opacity: 0.6; margin-left: auto; }
+
+    /* Status bar */
+    .status-bar {
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid #e2e8f0;
+      background: #fff;
+    }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .status-dot.online  { background: #22c55e; }
+    .status-dot.offline { background: #ef4444; }
+
+    /* Current page result */
+    .result-card {
+      margin: 12px;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      background: #fff;
+    }
+    .result-card.phishing  { border-color: #fca5a5; background: #fef2f2; }
+    .result-card.legitimate { border-color: #86efac; background: #f0fdf4; }
+    .result-card.unknown   { border-color: #cbd5e1; background: #f8fafc; }
+
+    .result-label {
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .result-label.phishing  { color: #dc2626; }
+    .result-label.legitimate { color: #16a34a; }
+    .result-label.unknown   { color: #64748b; }
+
+    .result-url {
+      font-size: 11px;
+      color: #64748b;
+      margin-top: 4px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .result-meta {
+      margin-top: 8px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 500;
+    }
+    .badge.risk-high   { background: #fee2e2; color: #dc2626; }
+    .badge.risk-medium { background: #ffedd5; color: #c2410c; }
+    .badge.risk-low    { background: #dcfce7; color: #16a34a; }
+    .badge.model       { background: #ede9fe; color: #7c3aed; }
+
+    /* Progress bar */
+    .prob-bar-container { margin-top: 8px; }
+    .prob-bar-label { font-size: 11px; color: #475569; margin-bottom: 3px; }
+    .prob-bar-track {
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .prob-bar-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 0.3s;
+    }
+
+    /* History list */
+    .section-title {
+      padding: 8px 16px 4px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: #94a3b8;
+      letter-spacing: 0.05em;
+    }
+    .history-list { max-height: 160px; overflow-y: auto; }
+    .history-item {
+      padding: 8px 16px;
+      border-top: 1px solid #f1f5f9;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .history-icon { font-size: 14px; flex-shrink: 0; }
+    .history-url {
+      flex: 1;
+      font-size: 11px;
+      color: #475569;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .history-prob { font-size: 11px; font-weight: 600; flex-shrink: 0; }
+    .history-prob.phishing  { color: #dc2626; }
+    .history-prob.legitimate { color: #16a34a; }
+
+    /* Toggle */
+    .toggle-row {
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid #e2e8f0;
+      background: #fff;
+    }
+    .toggle-label { font-size: 12px; font-weight: 500; }
+    .toggle {
+      position: relative;
+      width: 36px;
+      height: 20px;
+    }
+    .toggle input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+      background: #cbd5e1;
+      border-radius: 20px;
+      transition: .2s;
+    }
+    .slider:before {
+      position: absolute; content: "";
+      height: 14px; width: 14px; left: 3px; bottom: 3px;
+      background: white; border-radius: 50%;
+      transition: .2s;
+    }
+    input:checked + .slider { background: #3b82f6; }
+    input:checked + .slider:before { transform: translateX(16px); }
+
+    /* Footer */
+    .footer {
+      padding: 8px 16px;
+      text-align: center;
+      border-top: 1px solid #e2e8f0;
+      background: #f8fafc;
+    }
+    .footer a {
+      font-size: 11px;
+      color: #3b82f6;
+      text-decoration: none;
+      margin: 0 6px;
+    }
+    .footer a:hover { text-decoration: underline; }
+
+    /* Spinner */
+    .spinner {
+      display: inline-block;
+      width: 14px; height: 14px;
+      border: 2px solid #cbd5e1;
+      border-top-color: #3b82f6;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <span>🎯</span>
+  <h1>Phish360</h1>
+  <span class="version">v1.0.0</span>
+</div>
+
+<!-- Status bar -->
+<div class="status-bar">
+  <div class="status-dot offline" id="backendDot"></div>
+  <span id="backendStatus">Checking backend…</span>
+  <span id="analysisSpinner" class="spinner" style="display:none; margin-left:auto;"></span>
+</div>
+
+<!-- Current page result -->
+<div id="resultCard" class="result-card unknown">
+  <div class="result-label unknown" id="resultLabel">⚪ Not analysed</div>
+  <div class="result-url" id="resultUrl">Navigate to a monitored page.</div>
+  <div class="result-meta" id="resultMeta"></div>
+  <div class="prob-bar-container" id="probBarContainer" style="display:none;">
+    <div class="prob-bar-label">Phishing probability: <span id="probText">—</span></div>
+    <div class="prob-bar-track">
+      <div class="prob-bar-fill" id="probBarFill" style="width:0%; background:#94a3b8;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Monitoring toggle -->
+<div class="toggle-row">
+  <span class="toggle-label">Monitoring enabled</span>
+  <label class="toggle">
+    <input type="checkbox" id="monitoringToggle" checked>
+    <span class="slider"></span>
+  </label>
+</div>
+
+<!-- Recent history -->
+<div class="section-title">Recent Analyses</div>
+<div class="history-list" id="historyList">
+  <div style="padding: 12px 16px; color: #94a3b8; font-size: 12px;">No analyses yet.</div>
+</div>
+
+<!-- Footer -->
+<div class="footer">
+  <a href="#" id="openDashboard">Open Dashboard</a>
+  <a href="#" id="openOptions">Settings</a>
+</div>
+
+<script src="popup.js"></script>
+</body>
+</html>

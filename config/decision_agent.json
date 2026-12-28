@@ -1,0 +1,11 @@
+{
+  "_about": "Security constraints of the Decision Agent (decision_agent/validate.py). Python enforces them whatever the AI proposes. See docs/DECISION_AGENT.md.",
+  "protected_domains": {
+    "_about": "approved business partners and company services: never a block target; the AI is told they are approved partners. Filled from the external domains that receive mail in the current data: check and edit.",
+    "domains": ["partner-logistics.com", "bank-services.com", "audit-firm.org", "consulting-group.com", "client-industries.com", "supplier-tech.net"]
+  },
+  "protected_users": {
+    "_about": "accounts that may never be suspended or blocked by a recommendation (for example the break-glass admin account)",
+    "users": []
+  }
+}

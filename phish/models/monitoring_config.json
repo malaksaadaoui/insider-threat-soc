@@ -1,0 +1,9 @@
+{
+  "enabled": true,
+  "monitored_domains": [],
+  "excluded_domains": [],
+  "capture_screenshots": true,
+  "alert_threshold": 0.5,
+  "preferred_model": "late_fusion_all",
+  "max_history_entries": 100
+}

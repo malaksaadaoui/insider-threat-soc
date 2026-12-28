@@ -1,0 +1,440 @@
+{
+ "cert|dev_1_5|original_paths": {
+  "all_event_tokens|action": {
+   "n": 32972,
+   "positives": 666,
+   "base_rate": 0.0202,
+   "alerts": 2098,
+   "tp": 54,
+   "fp": 2044,
+   "fn": 612,
+   "tn": 30262,
+   "precision": 0.0257,
+   "recall": 0.0811,
+   "fpr": 0.06327,
+   "roc_auc": 0.5101,
+   "pr_auc": 0.0219
+  },
+  "all_event_tokens|cert": {
+   "n": 33944,
+   "positives": 1638,
+   "base_rate": 0.04826,
+   "alerts": 2144,
+   "tp": 100,
+   "fp": 2044,
+   "fn": 1538,
+   "tn": 30262,
+   "precision": 0.0466,
+   "recall": 0.0611,
+   "fpr": 0.06327,
+   "roc_auc": 0.4698,
+   "pr_auc": 0.0441
+  },
+  "file|action": {
+   "n": 1483,
+   "positives": 360,
+   "base_rate": 0.24275,
+   "alerts": 18,
+   "tp": 6,
+   "fp": 12,
+   "fn": 354,
+   "tn": 1111,
+   "precision": 0.3333,
+   "recall": 0.0167,
+   "fpr": 0.01069,
+   "roc_auc": 0.5059,
+   "pr_auc": 0.2487
+  },
+  "file|cert": {
+   "n": 1960,
+   "positives": 837,
+   "base_rate": 0.42704,
+   "alerts": 22,
+   "tp": 10,
+   "fp": 12,
+   "fn": 827,
+   "tn": 1111,
+   "precision": 0.4545,
+   "recall": 0.0119,
+   "fpr": 0.01069,
+   "roc_auc": 0.5743,
+   "pr_auc": 0.4683
+  },
+  "file_normal_surprise_q50_q90": [
+   1.476,
+   2.381
+  ],
+  "file_malicious_surprise_q50_q90": [
+   1.481,
+   2.512
+  ],
+  "fpr_normal_only_timelines": 0.06502,
+  "false_alerts_per_day_normal_only": 0.472,
+  "attacks_detected_action": "47/50"
+ },
+ "cert|test_6_10|original_paths": {
+  "all_event_tokens|action": {
+   "n": 36109,
+   "positives": 736,
+   "base_rate": 0.02038,
+   "alerts": 2279,
+   "tp": 65,
+   "fp": 2214,
+   "fn": 671,
+   "tn": 33159,
+   "precision": 0.0285,
+   "recall": 0.0883,
+   "fpr": 0.06259,
+   "roc_auc": 0.4561,
+   "pr_auc": 0.0204
+  },
+  "all_event_tokens|cert": {
+   "n": 37087,
+   "positives": 1714,
+   "base_rate": 0.04622,
+   "alerts": 2317,
+   "tp": 103,
+   "fp": 2214,
+   "fn": 1611,
+   "tn": 33159,
+   "precision": 0.0445,
+   "recall": 0.0601,
+   "fpr": 0.06259,
+   "roc_auc": 0.4287,
+   "pr_auc": 0.0398
+  },
+  "file|action": {
+   "n": 1471,
+   "positives": 402,
+   "base_rate": 0.27328,
+   "alerts": 26,
+   "tp": 4,
+   "fp": 22,
+   "fn": 398,
+   "tn": 1047,
+   "precision": 0.1538,
+   "recall": 0.01,
+   "fpr": 0.02058,
+   "roc_auc": 0.4454,
+   "pr_auc": 0.2352
+  },
+  "file|cert": {
+   "n": 1935,
+   "positives": 866,
+   "base_rate": 0.44755,
+   "alerts": 33,
+   "tp": 11,
+   "fp": 22,
+   "fn": 855,
+   "tn": 1047,
+   "precision": 0.3333,
+   "recall": 0.0127,
+   "fpr": 0.02058,
+   "roc_auc": 0.5214,
+   "pr_auc": 0.4437
+  },
+  "file_normal_surprise_q50_q90": [
+   1.449,
+   2.39
+  ],
+  "file_malicious_surprise_q50_q90": [
+   1.364,
+   2.028
+  ],
+  "fpr_normal_only_timelines": 0.06013,
+  "false_alerts_per_day_normal_only": 0.472,
+  "attacks_detected_action": "49/50"
+ },
+ "windows|dev_1_5|original_paths": {
+  "all_event_tokens|action": {
+   "n": 32519,
+   "positives": 677,
+   "base_rate": 0.02082,
+   "alerts": 2158,
+   "tp": 59,
+   "fp": 2099,
+   "fn": 618,
+   "tn": 29743,
+   "precision": 0.0273,
+   "recall": 0.0871,
+   "fpr": 0.06592,
+   "roc_auc": 0.7605,
+   "pr_auc": 0.0544
+  },
+  "all_event_tokens|cert": {
+   "n": 33491,
+   "positives": 1649,
+   "base_rate": 0.04924,
+   "alerts": 2195,
+   "tp": 96,
+   "fp": 2099,
+   "fn": 1553,
+   "tn": 29743,
+   "precision": 0.0437,
+   "recall": 0.0582,
+   "fpr": 0.06592,
+   "roc_auc": 0.6945,
+   "pr_auc": 0.1082
+  },
+  "file|action": {
+   "n": 1560,
+   "positives": 350,
+   "base_rate": 0.22436,
+   "alerts": 50,
+   "tp": 7,
+   "fp": 43,
+   "fn": 343,
+   "tn": 1167,
+   "precision": 0.14,
+   "recall": 0.02,
+   "fpr": 0.03554,
+   "roc_auc": 0.3858,
+   "pr_auc": 0.191
+  },
+  "file|cert": {
+   "n": 2040,
+   "positives": 830,
+   "base_rate": 0.40686,
+   "alerts": 55,
+   "tp": 12,
+   "fp": 43,
+   "fn": 818,
+   "tn": 1167,
+   "precision": 0.2182,
+   "recall": 0.0145,
+   "fpr": 0.03554,
+   "roc_auc": 0.5659,
+   "pr_auc": 0.4629
+  },
+  "file_normal_surprise_q50_q90": [
+   3.9,
+   4.01
+  ],
+  "file_malicious_surprise_q50_q90": [
+   3.874,
+   4.186
+  ],
+  "fpr_normal_only_timelines": 0.0653,
+  "false_alerts_per_day_normal_only": 0.488,
+  "attacks_detected_action": "48/50"
+ },
+ "windows|test_6_10|original_paths": {
+  "all_event_tokens|action": {
+   "n": 35685,
+   "positives": 713,
+   "base_rate": 0.01998,
+   "alerts": 2278,
+   "tp": 68,
+   "fp": 2210,
+   "fn": 645,
+   "tn": 32762,
+   "precision": 0.0299,
+   "recall": 0.0954,
+   "fpr": 0.06319,
+   "roc_auc": 0.7562,
+   "pr_auc": 0.0577
+  },
+  "all_event_tokens|cert": {
+   "n": 36671,
+   "positives": 1699,
+   "base_rate": 0.04633,
+   "alerts": 2319,
+   "tp": 109,
+   "fp": 2210,
+   "fn": 1590,
+   "tn": 32762,
+   "precision": 0.047,
+   "recall": 0.0642,
+   "fpr": 0.06319,
+   "roc_auc": 0.6917,
+   "pr_auc": 0.1092
+  },
+  "file|action": {
+   "n": 1426,
+   "positives": 379,
+   "base_rate": 0.26578,
+   "alerts": 42,
+   "tp": 6,
+   "fp": 36,
+   "fn": 373,
+   "tn": 1011,
+   "precision": 0.1429,
+   "recall": 0.0158,
+   "fpr": 0.03438,
+   "roc_auc": 0.3449,
+   "pr_auc": 0.2059
+  },
+  "file|cert": {
+   "n": 1899,
+   "positives": 852,
+   "base_rate": 0.44866,
+   "alerts": 51,
+   "tp": 15,
+   "fp": 36,
+   "fn": 837,
+   "tn": 1011,
+   "precision": 0.2941,
+   "recall": 0.0176,
+   "fpr": 0.03438,
+   "roc_auc": 0.5601,
+   "pr_auc": 0.5109
+  },
+  "file_normal_surprise_q50_q90": [
+   3.913,
+   4.009
+  ],
+  "file_malicious_surprise_q50_q90": [
+   3.879,
+   3.98
+  ],
+  "fpr_normal_only_timelines": 0.06012,
+  "false_alerts_per_day_normal_only": 0.478,
+  "attacks_detected_action": "49/50"
+ },
+ "windows|dev_1_5|path_adapter_v1": {
+  "all_event_tokens|action": {
+   "n": 32519,
+   "positives": 677,
+   "base_rate": 0.02082,
+   "alerts": 2152,
+   "tp": 59,
+   "fp": 2093,
+   "fn": 618,
+   "tn": 29749,
+   "precision": 0.0274,
+   "recall": 0.0871,
+   "fpr": 0.06573,
+   "roc_auc": 0.4869,
+   "pr_auc": 0.0211
+  },
+  "all_event_tokens|cert": {
+   "n": 33491,
+   "positives": 1649,
+   "base_rate": 0.04924,
+   "alerts": 2189,
+   "tp": 96,
+   "fp": 2093,
+   "fn": 1553,
+   "tn": 29749,
+   "precision": 0.0439,
+   "recall": 0.0582,
+   "fpr": 0.06573,
+   "roc_auc": 0.4593,
+   "pr_auc": 0.0433
+  },
+  "file|action": {
+   "n": 1560,
+   "positives": 350,
+   "base_rate": 0.22436,
+   "alerts": 22,
+   "tp": 4,
+   "fp": 18,
+   "fn": 346,
+   "tn": 1192,
+   "precision": 0.1818,
+   "recall": 0.0114,
+   "fpr": 0.01488,
+   "roc_auc": 0.4039,
+   "pr_auc": 0.1848
+  },
+  "file|cert": {
+   "n": 2040,
+   "positives": 830,
+   "base_rate": 0.40686,
+   "alerts": 26,
+   "tp": 8,
+   "fp": 18,
+   "fn": 822,
+   "tn": 1192,
+   "precision": 0.3077,
+   "recall": 0.0096,
+   "fpr": 0.01488,
+   "roc_auc": 0.5444,
+   "pr_auc": 0.4326
+  },
+  "file_normal_surprise_q50_q90": [
+   1.502,
+   2.28
+  ],
+  "file_malicious_surprise_q50_q90": [
+   1.341,
+   2.084
+  ],
+  "fpr_normal_only_timelines": 0.0653,
+  "false_alerts_per_day_normal_only": 0.488,
+  "attacks_detected_action": "49/50"
+ },
+ "windows|test_6_10|path_adapter_v1": {
+  "all_event_tokens|action": {
+   "n": 35685,
+   "positives": 713,
+   "base_rate": 0.01998,
+   "alerts": 2263,
+   "tp": 71,
+   "fp": 2192,
+   "fn": 642,
+   "tn": 32780,
+   "precision": 0.0314,
+   "recall": 0.0996,
+   "fpr": 0.06268,
+   "roc_auc": 0.4471,
+   "pr_auc": 0.0209
+  },
+  "all_event_tokens|cert": {
+   "n": 36671,
+   "positives": 1699,
+   "base_rate": 0.04633,
+   "alerts": 2303,
+   "tp": 111,
+   "fp": 2192,
+   "fn": 1588,
+   "tn": 32780,
+   "precision": 0.0482,
+   "recall": 0.0653,
+   "fpr": 0.06268,
+   "roc_auc": 0.4289,
+   "pr_auc": 0.0404
+  },
+  "file|action": {
+   "n": 1426,
+   "positives": 379,
+   "base_rate": 0.26578,
+   "alerts": 19,
+   "tp": 4,
+   "fp": 15,
+   "fn": 375,
+   "tn": 1032,
+   "precision": 0.2105,
+   "recall": 0.0106,
+   "fpr": 0.01433,
+   "roc_auc": 0.3818,
+   "pr_auc": 0.2112
+  },
+  "file|cert": {
+   "n": 1899,
+   "positives": 852,
+   "base_rate": 0.44866,
+   "alerts": 25,
+   "tp": 10,
+   "fp": 15,
+   "fn": 842,
+   "tn": 1032,
+   "precision": 0.4,
+   "recall": 0.0117,
+   "fpr": 0.01433,
+   "roc_auc": 0.5046,
+   "pr_auc": 0.4423
+  },
+  "file_normal_surprise_q50_q90": [
+   1.451,
+   2.293
+  ],
+  "file_malicious_surprise_q50_q90": [
+   1.241,
+   1.997
+  ],
+  "fpr_normal_only_timelines": 0.05918,
+  "false_alerts_per_day_normal_only": 0.47,
+  "attacks_detected_action": "49/50"
+ }
+}

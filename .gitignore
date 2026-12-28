@@ -1,0 +1,32 @@
+# secrets: never push
+.env
+# the private token at the root only (the model's own config.json is needed and pushed)
+/config/config.json
+# dashboard accounts (password hashes)
+config/dashboard_users.json
+
+# collected activity, databases, scores (private, and large)
+data/
+reports/unified/
+reports/real/
+reports/synthetic/
+
+# notebook outputs over GitHub's 100 MB limit (the model folder itself is pushed)
+model/training_outputs/fusion_day_embeddings (1).npz
+model/training_outputs/fusion_event_scores (1).parquet
+model/training_outputs/fusion_day_scores (2).parquet
+
+# other model files (model.pt is kept on purpose: the system needs it)
+*.pth
+*.onnx
+*.safetensors
+
+# caches, environments, editor files
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+.vscode/
+*.log
+*.db-wal
+*.db-shm
