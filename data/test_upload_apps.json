@@ -1,0 +1,77 @@
+[
+  {
+    "_comment": "App 1 — clearly benign: a simple calculator with no dangerous permissions",
+    "app": "com.simple.calculator",
+    "features": {
+      "permission.INTERNET": 0,
+      "permission.READ_PHONE_STATE": 0,
+      "permission.SEND_SMS": 0,
+      "permission.RECEIVE_SMS": 0,
+      "permission.READ_CONTACTS": 0,
+      "permission.WRITE_SMS": 0,
+      "permission.ACCESS_FINE_LOCATION": 0,
+      "permission.CAMERA": 0,
+      "permission.RECORD_AUDIO": 0,
+      "permission.BIND_DEVICE_ADMIN": 0,
+      "permission.INSTALL_PACKAGES": 0,
+      "permission.RECEIVE_BOOT_COMPLETED": 0,
+      "permission.SYSTEM_ALERT_WINDOW": 0
+    }
+  },
+  {
+    "_comment": "App 2 — SMS malware: requests SMS send/receive + reads contacts + gets device ID",
+    "app": "com.freesms.sender",
+    "features": {
+      "permission.SEND_SMS": 3,
+      "permission.RECEIVE_SMS": 2,
+      "permission.WRITE_SMS": 2,
+      "permission.READ_CONTACTS": 2,
+      "permission.READ_PHONE_STATE": 3,
+      "permission.READ_CALL_LOG": 1,
+      "permission.INTERNET": 1,
+      "permission.RECEIVE_BOOT_COMPLETED": 1
+    }
+  },
+  {
+    "_comment": "App 3 — banking trojan: accessibility service + overlay + device admin + SMS interception",
+    "app": "io.secure.bankingapp",
+    "features": {
+      "permission.BIND_DEVICE_ADMIN": 3,
+      "permission.SYSTEM_ALERT_WINDOW": 2,
+      "permission.RECEIVE_SMS": 3,
+      "permission.READ_PHONE_STATE": 2,
+      "permission.INTERNET": 2,
+      "permission.READ_CONTACTS": 1,
+      "permission.WRITE_SMS": 1,
+      "permission.ACCESS_FINE_LOCATION": 1,
+      "permission.CHANGE_NETWORK_STATE": 1
+    }
+  },
+  {
+    "_comment": "App 4 — riskware: boots at startup + installs packages + monitors tasks + modifies phone state",
+    "app": "net.boostmaster.pro",
+    "features": {
+      "permission.RECEIVE_BOOT_COMPLETED": 3,
+      "permission.INSTALL_PACKAGES": 3,
+      "permission.GET_TASKS": 2,
+      "permission.MODIFY_PHONE_STATE": 2,
+      "permission.CHANGE_NETWORK_STATE": 2,
+      "permission.INTERNET": 1,
+      "permission.DELETE_PACKAGES": 1,
+      "permission.WRITE_EXTERNAL_STORAGE": 1
+    }
+  },
+  {
+    "_comment": "App 5 — adware: internet + storage + overlay + wifi state monitoring",
+    "app": "org.flashlite.adware",
+    "features": {
+      "permission.INTERNET": 3,
+      "permission.READ_EXTERNAL_STORAGE": 2,
+      "permission.WRITE_EXTERNAL_STORAGE": 2,
+      "permission.SYSTEM_ALERT_WINDOW": 2,
+      "permission.ACCESS_WIFI_STATE": 2,
+      "permission.RECEIVE_BOOT_COMPLETED": 1,
+      "permission.CHANGE_WIFI_STATE": 1
+    }
+  }
+]

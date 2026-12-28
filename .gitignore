@@ -1,0 +1,29 @@
+# Large dataset files — not tracked in git
+data/multimodal_cic_maldroid2020.zip
+data/Sequence/
+data/Tabular/
+data/hash_to_class.json
+data/class_to_hash.json
+data/Image/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+.hypothesis/
+.pytest_cache/
+
+# Temp scripts
+_inspect_ckpts.py
+_check_android.py
+_verify.py
+_debug.py
+_finalcheck.py
+_check_perms.py
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# OS
+.DS_Store
+Thumbs.db
