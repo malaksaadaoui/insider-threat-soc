@@ -113,6 +113,7 @@ async function androidPage(quiet=false) {
         <div class="sub">3-modality MAMC · ${r.total_users} users · 50 apps each · ${r.total_malicious_apps} malicious apps total
           ${r.model_loaded?" · ✅ Live model":" · ⚠ Simulated scores"}${fusionWeights(r.fusion_weights)}</div>
       </div>
+      <button class="btn primary" onclick="showAddUserModal()" title="Add a new user">➕ Add user</button>
     </div>
     ${modelBanner(r)}
     <div class="tiles">
@@ -123,15 +124,75 @@ async function androidPage(quiet=false) {
     <div class="card">
       <h2>Users</h2>
       <p class="desc">Click any row to see the user's 50 apps scored across all 3 modalities.</p>
+      <div style="margin-bottom:12px">
+        <input type="text" id="user-search" class="in" style="width:100%;padding:8px;max-width:400px" placeholder="🔍 Search by name, role, or risk profile...">
+      </div>
       <div style="overflow-x:auto"><table>
         <thead><tr>
           <th>Name</th><th>Role</th><th class="n">Devices</th><th class="n">Apps</th>
           <th class="n">Malicious</th><th class="n">Benign</th><th>Risk profile</th><th class="n">Actions</th><th></th>
         </tr></thead>
-        <tbody>${r.users.map(userRow).join("")}</tbody>
+        <tbody id="user-table-body">${r.users.map(userRow).join("")}</tbody>
       </table></div>
     </div>
-    ${HOW}`;
+    <script>
+      document.getElementById("user-search").addEventListener("input", function(e) {
+        const query = e.target.value.toLowerCase();
+        const rows = document.querySelectorAll("#user-table-body tr");
+        rows.forEach(row => {
+          const text = row.textContent.toLowerCase();
+          row.style.display = text.includes(query) ? "" : "none";
+        });
+      });
+    </script>
+    ${HOW}
+
+    <!-- Add User Modal -->
+    <div id="add-user-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;align-items:center;justify-content:center">
+      <div style="background:var(--surface);border:1px solid var(--line);border-radius:var(--r2);padding:24px;max-width:500px;width:95%;box-shadow:0 8px 32px rgba(0,0,0,.25)">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+          <h2 style="margin:0">Add new user</h2>
+          <button class="btn" onclick="closeAddUserModal()">✕ Close</button>
+        </div>
+        <div style="display:grid;gap:12px;margin-bottom:16px">
+          <div>
+            <label class="small" style="font-weight:600;display:block;margin-bottom:4px">👤 Full name</label>
+            <input type="text" id="user-name" class="in" style="width:100%;padding:8px" placeholder="e.g. Alice Chen">
+          </div>
+          <div>
+            <label class="small" style="font-weight:600;display:block;margin-bottom:4px">💼 Role</label>
+            <input type="text" id="user-role" class="in" style="width:100%;padding:8px" placeholder="e.g. SOC Analyst">
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <!-- Devices & Apps -->
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <div>
+              <label class="small" style="font-weight:600;display:block;margin-bottom:4px">📱 Devices</label>
+              <input type="number" id="user-devices" class="in" style="width:100%;padding:8px" value="2" min="1" max="10">
+            </div>
+            <div>
+              <label class="small" style="font-weight:600;display:block;margin-bottom:4px">📦 Apps</label>
+              <input type="number" id="user-apps" class="in" style="width:100%;padding:8px" value="50" min="0" max="50">
+            </div>
+          </div>
+            <div>
+              <label class="small" style="font-weight:600;display:block;margin-bottom:4px">⚠️ Risk profile</label>
+              <select id="user-risk" class="in" style="width:100%;padding:8px">
+                <option value="clean">Clean (0 malicious)</option>
+                <option value="low" selected>Low (1–2)</option>
+                <option value="medium">Medium (3–4)</option>
+                <option value="high">High (5–6)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div id="add-user-result" style="margin-bottom:12px"></div>
+        <div style="display:flex;gap:8px;justify-content:flex-end">
+          <button class="btn" onclick="closeAddUserModal()">Cancel</button>
+          <button class="btn primary" onclick="submitAddUser()">Add user</button>
+        </div>
+      </div>
+    </div>`;
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -196,14 +257,27 @@ async function androidUserPage(userId, quiet=false) {
     <div class="card">
       <h2>App inventory — ${r.total} apps</h2>
       <p class="desc">Click any row to see the full 3-modality breakdown and analyst options.</p>
+      <div style="margin-bottom:12px">
+        <input type="text" id="app-search" class="in" style="width:100%;padding:8px;max-width:400px" placeholder="🔍 Search by app name, verdict, or modality...">
+      </div>
       <div style="overflow-x:auto"><table>
         <thead><tr>
           <th>App package</th><th>Final verdict</th><th>Confidence</th>
           <th>Modality signals</th><th>Status</th><th>Action</th><th></th>
         </tr></thead>
-        <tbody>${r.apps.map(appRow).join("")}</tbody>
+        <tbody id="app-table-body">${r.apps.map(appRow).join("")}</tbody>
       </table></div>
     </div>
+    <script>
+      document.getElementById("app-search").addEventListener("input", function(e) {
+        const query = e.target.value.toLowerCase();
+        const rows = document.querySelectorAll("#app-table-body tr");
+        rows.forEach(row => {
+          const text = row.textContent.toLowerCase();
+          row.style.display = text.includes(query) ? "" : "none";
+        });
+      });
+    </script>
 
     <!-- Upload modal (hidden by default) -->
     <div id="upload-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;align-items:center;justify-content:center">
@@ -213,20 +287,38 @@ async function androidUserPage(userId, quiet=false) {
           <button class="btn" onclick="closeUploadModal()">✕ Close</button>
         </div>
         <p class="small mut" style="margin:0 0 12px">
-          Paste a JSON array of app entries. Each entry needs an <code>"app"</code> (package name)
-          and optionally <code>"features"</code> (dict of permission → value or 400-element array).
-          Missing fields are auto-generated.
+          Upload a single app with any combination of modalities:
         </p>
-        <div style="margin-bottom:8px">
-          <b class="small">Load test data</b>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
-            <button class="btn" onclick="loadTestData('all')">📋 All 5 test apps</button>
-            <button class="btn" onclick="loadTestData('benign')">✅ Benign only</button>
-            <button class="btn" onclick="loadTestData('malicious')">🔴 Malicious only</button>
+        
+        <div style="display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:16px">
+          <!-- App name -->
+          <div>
+            <label class="small" style="font-weight:600;display:block;margin-bottom:4px">📦 App package name</label>
+            <input type="text" id="app-name" class="in" style="width:100%;padding:8px" placeholder="com.example.app">
+          </div>
+          
+          <!-- Tabular upload -->
+          <div>
+            <label class="small" style="font-weight:600;display:block;margin-bottom:4px">📋 Tabular (CSV file)</label>
+            <input type="file" id="tabular-file" accept=".csv" class="in" style="display:block;width:100%;padding:4px;margin-bottom:4px">
+            <span class="small mut">Upload CSV file with 400 feature values</span>
+          </div>
+          
+          <!-- Image upload -->
+          <div>
+            <label class="small" style="font-weight:600;display:block;margin-bottom:4px">🖼 DEX Image (PNG file)</label>
+            <input type="file" id="image-file" accept=".png" class="in" style="display:block;width:100%;padding:4px;margin-bottom:4px">
+            <span class="small mut">Upload PNG image from DEX rendering</span>
+          </div>
+          
+          <!-- Sequence -->
+          <div>
+            <label class="small" style="font-weight:600;display:block;margin-bottom:4px">🔤 API Sequence</label>
+            <input type="text" id="sequence-data" class="in" style="width:100%;padding:8px" placeholder="android.app.Activity onCreate onStart... (or leave empty)">
+            <span class="small mut">API call string or space-separated method names</span>
           </div>
         </div>
-        <textarea id="upload-json" class="in" style="min-height:200px;font-family:monospace;font-size:12px;margin:12px 0" placeholder='[{"app":"com.example.app","features":{"permission.INTERNET":1,...}}]'></textarea>
-        <div id="upload-result" style="margin-bottom:8px"></div>
+        <div id="upload-result" style="margin-bottom:16px"></div>
         <div style="display:flex;gap:8px;justify-content:flex-end">
           <button class="btn" onclick="closeUploadModal()">Cancel</button>
           <button class="btn primary" onclick="submitUpload('${esc(r.id)}')">Upload &amp; scan</button>
@@ -365,15 +457,19 @@ async function takeAction(userId, appIdx, action, btn) {
 // Embedded test data (mirrors data/test_upload_apps.json)
 const TEST_APPS = [
   { app: "com.simple.calculator",
-    features: { "permission.INTERNET":0,"permission.READ_PHONE_STATE":0,"permission.SEND_SMS":0,"permission.RECEIVE_SMS":0,"permission.READ_CONTACTS":0,"permission.WRITE_SMS":0,"permission.ACCESS_FINE_LOCATION":0,"permission.CAMERA":0,"permission.RECORD_AUDIO":0,"permission.BIND_DEVICE_ADMIN":0,"permission.INSTALL_PACKAGES":0,"permission.RECEIVE_BOOT_COMPLETED":0,"permission.SYSTEM_ALERT_WINDOW":0 } },
+    tabular: { "permission.INTERNET":0,"permission.READ_PHONE_STATE":0,"permission.SEND_SMS":0,"permission.RECEIVE_SMS":0,"permission.READ_CONTACTS":0,"permission.WRITE_SMS":0,"permission.ACCESS_FINE_LOCATION":0,"permission.CAMERA":0,"permission.RECORD_AUDIO":0,"permission.BIND_DEVICE_ADMIN":0,"permission.INSTALL_PACKAGES":0,"permission.RECEIVE_BOOT_COMPLETED":0,"permission.SYSTEM_ALERT_WINDOW":0 } },
   { app: "com.freesms.sender",
-    features: { "permission.SEND_SMS":3,"permission.RECEIVE_SMS":2,"permission.WRITE_SMS":2,"permission.READ_CONTACTS":2,"permission.READ_PHONE_STATE":3,"permission.READ_CALL_LOG":1,"permission.INTERNET":1,"permission.RECEIVE_BOOT_COMPLETED":1 } },
+    tabular: { "permission.SEND_SMS":3,"permission.RECEIVE_SMS":2,"permission.WRITE_SMS":2,"permission.READ_CONTACTS":2,"permission.READ_PHONE_STATE":3,"permission.READ_CALL_LOG":1,"permission.INTERNET":1,"permission.RECEIVE_BOOT_COMPLETED":1 },
+    image_hash: "sample_sms" },
   { app: "io.secure.bankingapp",
-    features: { "permission.BIND_DEVICE_ADMIN":3,"permission.SYSTEM_ALERT_WINDOW":2,"permission.RECEIVE_SMS":3,"permission.READ_PHONE_STATE":2,"permission.INTERNET":2,"permission.READ_CONTACTS":1,"permission.WRITE_SMS":1,"permission.ACCESS_FINE_LOCATION":1,"permission.CHANGE_NETWORK_STATE":1 } },
+    tabular: { "permission.BIND_DEVICE_ADMIN":3,"permission.SYSTEM_ALERT_WINDOW":2,"permission.RECEIVE_SMS":3,"permission.READ_PHONE_STATE":2,"permission.INTERNET":2,"permission.READ_CONTACTS":1,"permission.WRITE_SMS":1,"permission.ACCESS_FINE_LOCATION":1,"permission.CHANGE_NETWORK_STATE":1 },
+    image_hash: "sample_banking" },
   { app: "net.boostmaster.pro",
-    features: { "permission.RECEIVE_BOOT_COMPLETED":3,"permission.INSTALL_PACKAGES":3,"permission.GET_TASKS":2,"permission.MODIFY_PHONE_STATE":2,"permission.CHANGE_NETWORK_STATE":2,"permission.INTERNET":1,"permission.DELETE_PACKAGES":1,"permission.WRITE_EXTERNAL_STORAGE":1 } },
+    sequence: "android.os.Binder onTransact android.app.ActivityManager getAppTasks android.content.pm.PackageManager getInstalledApplications" },
   { app: "org.flashlite.adware",
-    features: { "permission.INTERNET":3,"permission.READ_EXTERNAL_STORAGE":2,"permission.WRITE_EXTERNAL_STORAGE":2,"permission.SYSTEM_ALERT_WINDOW":2,"permission.ACCESS_WIFI_STATE":2,"permission.RECEIVE_BOOT_COMPLETED":1,"permission.CHANGE_WIFI_STATE":1 } }
+    tabular: { "permission.INTERNET":3,"permission.READ_EXTERNAL_STORAGE":2,"permission.WRITE_EXTERNAL_STORAGE":2,"permission.SYSTEM_ALERT_WINDOW":2,"permission.ACCESS_WIFI_STATE":2,"permission.RECEIVE_BOOT_COMPLETED":1,"permission.CHANGE_WIFI_STATE":1 },
+    image_hash: "sample_adware",
+    sequence: "android.app.Activity onCreate onStart onResume android.view.View draw" }
 ];
 
 function showUploadModal(userId) {
@@ -396,31 +492,124 @@ function loadTestData(filter) {
 }
 
 async function submitUpload(userId) {
-  const ta  = document.getElementById("upload-json");
   const res = document.getElementById("upload-result");
-  res.innerHTML = `<span class="mut small">Uploading…</span>`;
-  let entries;
-  try {
-    entries = JSON.parse(ta.value);
-    if (!Array.isArray(entries)) entries = [entries];
-  } catch(e) {
-    res.innerHTML = `<span style="color:var(--crittx)">⚠ Invalid JSON: ${esc(e.message)}</span>`;
+  res.innerHTML = `<span class="mut small">Processing…</span>`;
+  
+  const appName = document.getElementById("app-name").value.trim();
+  if (!appName) {
+    res.innerHTML = `<span style="color:var(--crittx)">⚠ App package name is required</span>`;
     return;
   }
+  
+  const entry = { app: appName };
+  
+  // Parse tabular file
+  const tabularFile = document.getElementById("tabular-file").files[0];
+  if (tabularFile) {
+    try {
+      const text = await tabularFile.text();
+      const values = text.trim().split(',').map(v => parseFloat(v.trim()) || 0);
+      if (values.length > 0) {
+        entry.tabular = values.length >= 400 ? values.slice(0, 400) : values;
+      }
+    } catch(e) {
+      res.innerHTML = `<span style="color:var(--crittx)">⚠ Error reading CSV file: ${esc(e.message)}</span>`;
+      return;
+    }
+  }
+  
+  // Parse image file
+  const imageFile = document.getElementById("image-file").files[0];
+  if (imageFile) {
+    try {
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d");
+      const img = new Image();
+      
+      img.onload = async function() {
+        canvas.width = img.width;
+        canvas.height = img.height;
+        ctx.drawImage(img, 0, 0);
+        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const data = imageData.data;
+        
+        // Extract RGB channels and compute 9 stats: mean/std/entropy per channel
+        const stats = [];
+        for (let c = 0; c < 3; c++) {
+          const channel = [];
+          for (let i = c; i < data.length; i += 4) {
+            channel.push(data[i] / 255.0);
+          }
+          
+          // Mean
+          const mean = channel.reduce((a, b) => a + b, 0) / channel.length;
+          stats.push(parseFloat(mean.toFixed(4)));
+          
+          // Std dev
+          const variance = channel.reduce((a, x) => a + Math.pow(x - mean, 2), 0) / channel.length;
+          const std = Math.sqrt(variance);
+          stats.push(parseFloat(std.toFixed(4)));
+          
+          // Entropy
+          const hist = new Array(256).fill(0);
+          for (const val of channel) {
+            hist[Math.floor(val * 255)]++;
+          }
+          let entropy = 0;
+          for (const count of hist) {
+            if (count > 0) {
+              const p = count / channel.length;
+              entropy -= p * Math.log2(p);
+            }
+          }
+          stats.push(parseFloat(entropy.toFixed(4)));
+        }
+        
+        entry.image = stats;
+        
+        // Send entry now that image is processed
+        await sendUpload(userId, entry, res);
+      };
+      
+      img.onerror = () => {
+        res.innerHTML = `<span style="color:var(--crittx)">⚠ Failed to load image file</span>`;
+      };
+      
+      img.src = URL.createObjectURL(imageFile);
+      return;
+    } catch(e) {
+      res.innerHTML = `<span style="color:var(--crittx)">⚠ Error processing image: ${esc(e.message)}</span>`;
+      return;
+    }
+  }
+  
+  // Parse sequence
+  const sequenceText = document.getElementById("sequence-data").value.trim();
+  if (sequenceText) {
+    entry.sequence = sequenceText;
+  }
+  
+  // Send to backend
+  await sendUpload(userId, entry, res);
+}
+
+async function sendUpload(userId, entry, res) {
   try {
     const r = await fetch(`/api/android/user/${encodeURIComponent(userId)}/upload`,
       { method:"POST", headers:{"Content-Type":"application/json","X-CYBERIA-Token":TOKEN},
-        body: JSON.stringify(entries) });
+        body: JSON.stringify([entry]) });
     if (!r.ok) throw new Error((await r.json().catch(()=>({}))).detail || r.status);
     const data = await r.json();
-    const lines = data.added.map(a =>
-      `<li><code>${esc(a.app)}</code> → <b>${esc(a.verdict)}</b> (${Math.round(a.confidence*100)}%)</li>`
-    ).join("");
-    res.innerHTML = `<div style="color:var(--goodtx);margin-bottom:6px">✅ Added ${data.added.length} app${data.added.length!==1?"s":""}.</div>
-      <ul class="plain small" style="margin:0">${lines}</ul>
-      ${data.errors.length ? `<div style="color:var(--warntx);margin-top:6px">⚠ ${data.errors.length} error(s): ${data.errors.map(e=>esc(e.error)).join(", ")}</div>` : ""}`;
-    // Reload the page after a short pause so the new apps appear
-    setTimeout(() => { closeUploadModal(); androidUserPage(userId, false); }, 1500);
+    if (data.added.length > 0) {
+      const a = data.added[0];
+      res.innerHTML = `<div style="color:var(--goodtx);margin-bottom:6px">✅ Added app successfully.</div>
+        <div class="small" style="margin:4px 0"><b>${esc(a.app)}</b> → <b>${esc(a.verdict)}</b> (${Math.round(a.confidence*100)}%)</div>
+        <div class="small mut">Model: ${a.model_used} | Provided: ${a.modalities_provided.join(', ')} | Simulated: ${a.modalities_simulated.join(', ')}</div>`;
+      // Reload the page after a short pause so the new app appears
+      setTimeout(() => { closeUploadModal(); androidUserPage(userId, false); }, 1500);
+    } else if (data.errors.length > 0) {
+      res.innerHTML = `<span style="color:var(--crittx)">⚠ Error: ${esc(data.errors[0].error)}</span>`;
+    }
   } catch(e) {
     res.innerHTML = `<span style="color:var(--crittx)">Upload failed: ${esc(e.message)}</span>`;
   }
@@ -437,4 +626,53 @@ function _androidRoute(arg) {
   const userMatch = arg.match(/^user\/(.+)$/);
   if (userMatch) return androidUserPage(decodeURIComponent(userMatch[1]));
   return androidPage();
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// Add User Modal
+// ═══════════════════════════════════════════════════════════════════════════════
+
+function showAddUserModal() {
+  const m = document.getElementById("add-user-modal");
+  if (!m) return;
+  m.style.display = "flex";
+  document.getElementById("add-user-result").innerHTML = "";
+  // Clear inputs
+  document.getElementById("user-name").value = "";
+  document.getElementById("user-role").value = "";
+  document.getElementById("user-devices").value = "2";
+  document.getElementById("user-risk").value = "low";
+}
+
+function closeAddUserModal() {
+  const m = document.getElementById("add-user-modal");
+  if (m) m.style.display = "none";
+}
+
+async function submitAddUser() {
+  const name = document.getElementById("user-name").value.trim();
+  const role = document.getElementById("user-role").value.trim();
+  const devices = parseInt(document.getElementById("user-devices").value) || 2;
+  const apps = parseInt(document.getElementById("user-apps").value) || 50;
+  const riskProfile = document.getElementById("user-risk").value;
+  const res = document.getElementById("add-user-result");
+  
+  if (!name || !role) {
+    res.innerHTML = `<span style="color:var(--crittx)">⚠ Name and role are required</span>`;
+    return;
+  }
+  
+  res.innerHTML = `<span class="mut small">Adding user…</span>`;
+  
+  try {
+    const r = await fetch("/api/android/add-user",
+      { method:"POST", headers:{"Content-Type":"application/json","X-CYBERIA-Token":TOKEN},
+        body: JSON.stringify({ name, role, n_devices: devices, risk_profile: riskProfile, n_apps: apps }) });
+    if (!r.ok) throw new Error((await r.json().catch(()=>({}))).detail || r.status);
+    const data = await r.json();
+    res.innerHTML = `<div style="color:var(--goodtx)">✅ Added user <b>${esc(data.id)} — ${esc(name)}</b> with ${data.total_apps} app${data.total_apps!==1?"s":""}.</div>`;
+    setTimeout(() => { closeAddUserModal(); androidPage(false); }, 1500);
+  } catch(e) {
+    res.innerHTML = `<span style="color:var(--crittx)">Error: ${esc(e.message)}</span>`;
+  }
 }
